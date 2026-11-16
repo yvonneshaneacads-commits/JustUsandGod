@@ -43,7 +43,7 @@ export function QuickAccessPanel({ className }: { className?: string }) {
               key={tile.to}
               to={tile.to}
               className={cn(
-                "group flex flex-col items-center justify-center gap-1 rounded-xl border border-border/70 px-1 py-2.5 text-center shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-note",
+                "group flex flex-col items-center justify-center gap-1 rounded-2xl border border-border/70 px-1 py-2.5 text-center shadow-sm transition duration-300 hover:-translate-y-1 hover:rotate-1 hover:shadow-note",
                 tile.tone === "powder" && "bg-powder",
                 tile.tone === "peach" && "bg-peach",
                 tile.tone === "butter" && "bg-butter",

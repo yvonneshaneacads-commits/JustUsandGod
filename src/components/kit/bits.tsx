@@ -183,7 +183,7 @@ export function PageHeading({
         )}
         <div>
           <p className="hand text-[1.15rem] text-sage">{eyebrow}</p>
-          <h1 className="text-[1.9rem] font-bold leading-[1.1] tracking-tight sm:text-[2.25rem]">{title}</h1>
+          <h1 className="title-wave inline-block text-[1.9rem] font-bold leading-[1.15] tracking-tight sm:text-[2.25rem]">{title}</h1>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">{children}</div>

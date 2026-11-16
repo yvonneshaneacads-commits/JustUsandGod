@@ -66,7 +66,7 @@ export function SelectField({
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-10 w-full rounded-xl border border-input bg-card px-3 text-[0.85rem] font-medium text-foreground shadow-inner outline-none transition focus-visible:border-sage/60 focus-visible:ring-2 focus-visible:ring-ring/40"
+        className="h-10 w-full rounded-2xl border border-input bg-card px-3 text-[0.85rem] font-medium text-foreground shadow-inner outline-none transition focus-visible:border-sage/60 focus-visible:ring-2 focus-visible:ring-ring/40"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
@@ -92,7 +92,7 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border/80 bg-card/55 px-5 py-8 text-center">
+    <div className="flex flex-col items-center justify-center gap-2 rounded-3xl border border-dashed border-border/80 bg-card/55 px-5 py-8 text-center">
       {mascot ? (
         <MascotAvatar name={mascot} className="h-12 w-12 shadow-note" />
       ) : (
@@ -121,7 +121,7 @@ export function SectionCard({
   id?: string;
 }) {
   return (
-    <section id={id} className={cn("paper-card grain p-4 sm:p-5", className)}>
+    <section id={id} className={cn("paper-card stitched grain p-4 sm:p-5", className)}>
       <div className="mb-3.5 flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 className="text-[1.02rem] font-bold tracking-tight sm:text-[1.12rem]">{title}</h2>

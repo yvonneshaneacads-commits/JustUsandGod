@@ -48,7 +48,7 @@ export function Panel({
     <section
       id={id}
       className={cn(
-        "grain relative flex flex-col overflow-hidden rounded-[1.5rem] border border-border/80 shadow-card ring-1 ring-card/60",
+        "grain stitched relative flex flex-col overflow-hidden rounded-[1.8rem] border border-border/80 shadow-card ring-1 ring-card/60",
         tintSurface[tint],
         className,
       )}
@@ -57,7 +57,7 @@ export function Panel({
         <header className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-2.5">
             {icon && (
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-card/80 text-ink-soft shadow-sm">
+              <span className="grid h-7 w-7 shrink-0 -rotate-3 place-items-center rounded-full bg-card/80 text-ink-soft shadow-sm ring-1 ring-border/40">
                 {icon}
               </span>
             )}

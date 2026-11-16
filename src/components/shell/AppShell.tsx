@@ -122,7 +122,7 @@ function TopBar() {
 
           <Link
             to="/settings"
-            className="flex items-center gap-2 rounded-full border border-border/70 bg-background/70 py-1 pl-1 pr-2.5 transition hover:bg-muted"
+            className="flex items-center gap-2 rounded-full border border-border/70 bg-background/70 py-1 pl-1 pr-2.5 ring-1 ring-blush/60 transition hover:bg-muted"
             aria-label="Your profile and settings"
           >
             <MascotAvatar name={data.people.you.companion} className="h-7 w-7" />
@@ -157,7 +157,7 @@ function SideRail() {
               <>
                 <span
                   className={cn(
-                    "grid h-9 w-9 place-items-center rounded-[0.75rem] border border-border/50 transition duration-300 group-hover:-rotate-3 group-hover:scale-105",
+                    "grid h-9 w-9 place-items-center rounded-2xl border border-border/50 transition duration-300 group-hover:-rotate-3 group-hover:scale-105",
                     tintChip[item.tone],
                     isActive && "shadow-sm ring-1 ring-sage/30",
                   )}
@@ -209,7 +209,7 @@ function MobileNav() {
             >
               <span
                 className={cn(
-                  "grid h-8 w-8 place-items-center rounded-[0.7rem]",
+                  "grid h-8 w-8 place-items-center rounded-2xl",
                   tintChip[item.tone],
                   active && "ring-1 ring-sage/40",
                 )}

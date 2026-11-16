@@ -16,7 +16,7 @@ export function WelcomePanel({ className }: { className?: string }) {
   return (
     <section
       className={cn(
-        "grain relative flex min-h-[200px] flex-col overflow-hidden rounded-[1.5rem] border border-border/80 bg-card shadow-card sm:min-h-[228px]",
+        "grain stitched relative flex min-h-[200px] flex-col overflow-hidden rounded-[1.9rem] border border-border/80 bg-card shadow-card sm:min-h-[236px]",
         className,
       )}
     >
@@ -31,8 +31,13 @@ export function WelcomePanel({ className }: { className?: string }) {
           <span className="label-caps">Welcome back</span>
           <Sparkles className="h-3 w-3 text-sage" aria-hidden />
         </div>
-        <h1 className="hand text-[1.9rem] leading-[1.05] text-ink sm:text-[2.35rem]">
-          {you.name} &amp; {me.name}
+        <h1 className="hand flex flex-wrap items-center gap-x-1.5 gap-y-0 text-[1.95rem] leading-[1.05] text-ink sm:text-[2.4rem]">
+          <span>{you.name}</span>
+          <Heart
+            className="h-[0.55em] w-[0.55em] shrink-0 animate-heart-beat fill-coral/40 text-coral"
+            aria-hidden
+          />
+          <span>{me.name}</span>
         </h1>
         <p className="hand text-[1.05rem] leading-tight text-ink-soft sm:text-[1.15rem]">
           {data.settings.siteNote}

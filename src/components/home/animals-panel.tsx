@@ -36,6 +36,11 @@ export function AnimalsPanel({ className }: { className?: string }) {
           );
         })}
       </ul>
+      <div className="mt-1 flex items-center justify-center gap-1.5 text-sage/40" aria-hidden>
+        <PawPrint className="h-2.5 w-2.5" />
+        <PawPrint className="h-2.5 w-2.5" />
+        <PawPrint className="h-2.5 w-2.5" />
+      </div>
     </Panel>
   );
 }

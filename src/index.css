@@ -34,7 +34,7 @@
     --input: 36 29% 85%;
     --ring: 95 24% 52%;
 
-    --radius: 1.15rem;
+    --radius: 1.4rem;
 
     /* Little universe palette */
     --sage: 95 24% 46%;
@@ -57,7 +57,7 @@
     --sidebar-foreground: 26 24% 30%;
 
     /* Effects */
-    --shadow-card: 0 10px 30px -18px hsl(26 30% 30% / 0.45), 0 2px 0 0 hsl(36 40% 78% / 0.55);
+    --shadow-card: 0 16px 36px -24px hsl(20 40% 32% / 0.5), 0 2px 0 0 hsl(36 45% 80% / 0.6);
     --shadow-note: 0 12px 24px -16px hsl(26 30% 30% / 0.5);
     --shadow-lift: 0 18px 40px -24px hsl(26 30% 30% / 0.55);
     --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
@@ -388,4 +388,34 @@ h4 {
 
 .motion-calm .ambient {
   display: none;
+}
+
+
+@layer components {
+  /* Scrapbook stitching around cards */
+  .stitched {
+    position: relative;
+  }
+  .stitched::after {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border-radius: inherit;
+    border: 1px dashed hsl(var(--border) / 0.55);
+    pointer-events: none;
+  }
+
+  /* Hand-drawn wave under page titles */
+  .title-wave {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='6' viewBox='0 0 42 6'%3E%3Cpath d='M1 4.2c5-3.4 9 3 14 0s9 3 14 0 9 3 12 0' fill='none' stroke='%23A9BE95' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    background-position: 0 100%;
+    padding-bottom: 0.3rem;
+  }
+
+  /* A sticker-ish label */
+  .sticker {
+    border: 2px solid hsl(var(--card));
+    box-shadow: 0 3px 0 0 hsl(var(--border) / 0.6);
+  }
 }
