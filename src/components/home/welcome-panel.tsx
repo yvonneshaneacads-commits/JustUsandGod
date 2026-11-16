@@ -1,0 +1,73 @@
+import { Heart, Sparkles } from "lucide-react";
+import { useUniverse } from "@/store/universe";
+import { CompanionGroup } from "@/components/kit/bits";
+import { StickyNote, TinyStar } from "@/components/kit/panel";
+import { cn } from "@/lib/utils";
+
+export function WelcomePanel({ className }: { className?: string }) {
+  const { data } = useUniverse();
+  const { you, me } = data.people;
+  const since = new Date(data.settings.anniversary);
+  const days = Math.max(
+    1,
+    Math.round((Date.now() - since.getTime()) / 86400000),
+  );
+  const verse = data.settings.verse.replace(/^“|”$/g, "");
+
+  return (
+    <section
+      className={cn(
+        "grain relative flex min-h-[200px] flex-col overflow-hidden rounded-[1.5rem] border border-border/80 bg-card shadow-card sm:min-h-[228px]",
+        className,
+      )}
+    >
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-[52%] sm:w-[48%]">
+        <CompanionGroup className="h-full w-full object-cover object-[60%_center] opacity-95 dark:brightness-[0.82]" />
+        <div className="absolute inset-0 bg-gradient-to-r from-card via-card/25 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-card/85 to-transparent" />
+      </div>
+
+      <div className="relative z-10 flex max-w-[64%] flex-col gap-2 p-5 sm:max-w-[58%] sm:gap-2.5 sm:p-6">
+        <div className="flex items-center gap-2">
+          <span className="label-caps">Welcome back</span>
+          <Sparkles className="h-3 w-3 text-sage" aria-hidden />
+        </div>
+        <h1 className="hand text-[1.9rem] leading-[1.05] text-ink sm:text-[2.35rem]">
+          {you.name} &amp; {me.name}
+        </h1>
+        <p className="hand text-[1.05rem] leading-tight text-ink-soft sm:text-[1.15rem]">
+          {data.settings.siteNote}
+        </p>
+
+        <div className="mt-1 max-w-[22rem] border-l-2 border-sage/40 pl-3">
+          <p className="font-read text-[0.76rem] italic leading-snug text-ink-soft">
+            “{verse}”
+          </p>
+          <p className="mt-1 text-[0.6rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+            Jeremiah 29:11
+          </p>
+        </div>
+
+        <div className="mt-1 flex flex-wrap items-center gap-2 text-[0.64rem] font-semibold text-muted-foreground">
+          <span className="inline-flex items-center gap-1 rounded-full bg-sage-soft px-2 py-1 text-sage">
+            <Heart className="h-2.5 w-2.5" aria-hidden /> {days} days of us
+          </span>
+          <span className="hidden items-center gap-1 sm:inline-flex">
+            <TinyStar className="text-[hsl(42_70%_60%)]" /> our little corner of the internet
+          </span>
+        </div>
+      </div>
+
+      <StickyNote
+        tone="butter"
+        className="absolute bottom-3 right-3 z-10 hidden w-[7.6rem] rotate-2 md:block"
+      >
+        same sky, different cities
+      </StickyNote>
+
+      <span aria-hidden className="pointer-events-none absolute right-4 top-3 text-[hsl(342_60%_72%)]">
+        <Heart className="h-3.5 w-3.5 animate-float" />
+      </span>
+    </section>
+  );
+}

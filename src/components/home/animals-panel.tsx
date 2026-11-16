@@ -1,0 +1,43 @@
+import { PawPrint } from "lucide-react";
+import { Panel, TinyStar } from "@/components/kit/panel";
+import { MascotAvatar, type CompanionName } from "@/components/kit/bits";
+import { cn } from "@/lib/utils";
+
+const FRIENDS: { name: CompanionName; title: string; trait: string; note: string }[] = [
+  { name: "siamese", title: "Siamese", trait: "Calm & loving", note: "Loves cozy afternoons" },
+  { name: "orange", title: "Orange cat", trait: "Playful & energetic", note: "Brings the sunshine" },
+  { name: "black", title: "Black cat", trait: "Mischievous & loyal", note: "Loves midnight talks" },
+  { name: "parakeet", title: "Blue parakeet", trait: "Cheerful & curious", note: "Brings good news" },
+  { name: "betta", title: "Betta fish", trait: "Peaceful & graceful", note: "Reminds us to slow down" },
+];
+
+export function AnimalsPanel({ className }: { className?: string }) {
+  return (
+    <Panel
+      title="Our Animal Friends"
+      icon={<PawPrint className="h-3.5 w-3.5 text-sage" aria-hidden />}
+      action={<TinyStar className="text-[hsl(342_55%_72%)]" />}
+      className={cn("dotty", className)}
+      bodyClassName="p-2.5"
+    >
+      <ul className="flex flex-col gap-1">
+        {FRIENDS.map((friend, index) => (
+          <li
+            key={friend.name}
+            className="flex items-start gap-2 rounded-xl border border-transparent px-1 py-1 transition hover:border-border/70 hover:bg-card/70"
+          >
+            <MascotAvatar
+              name={friend.name}
+              className={cn("h-9 w-9", index % 2 === 0 ? "animate-float" : "")}
+            />
+            <div className="min-w-0">
+              <p className="truncate text-[0.7rem] font-bold leading-tight">{friend.title}</p>
+              <p className="text-[0.58rem] font-semibold leading-tight text-ink-soft">{friend.trait}</p>
+              <p className="text-[0.56rem] leading-tight text-muted-foreground">{friend.note}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
