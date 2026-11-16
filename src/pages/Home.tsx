@@ -22,6 +22,8 @@ const Home = () => {
         <LocationsPanel className="xl:col-span-5" />
       </div>
 
+      <MusicNotes />
+
       <div className="stagger-fade grid grid-cols-1 gap-3.5 lg:grid-cols-2 xl:grid-cols-12">
         {show.overview && <OverviewPanel className="xl:col-span-3" />}
         {show.planner && <PlannerPreview className="xl:col-span-5" />}
