@@ -14,7 +14,7 @@ function extensionFor(file: File) {
   return "jpg";
 }
 
-export function keepsakeError(file: File): string | null {
+export function imageUploadError(file: File): string | null {
   if (!ALLOWED.includes(file.type)) {
     return "That file type is not a photo we can keep — try a JPG, PNG, WEBP or GIF.";
   }
@@ -24,7 +24,7 @@ export function keepsakeError(file: File): string | null {
   return null;
 }
 
-export async function uploadKeepsake(spaceId: string, file: File) {
+export async function uploadPrivateImage(spaceId: string, file: File) {
   const path = `${spaceId}/${crypto.randomUUID()}.${extensionFor(file)}`;
   const { error } = await supabase.storage.from(KEEPSAKE_BUCKET).upload(path, file, {
     contentType: file.type || "image/jpeg",
@@ -34,7 +34,7 @@ export async function uploadKeepsake(spaceId: string, file: File) {
   return path;
 }
 
-export async function signedKeepsakeUrls(paths: string[], expiresIn = 21600) {
+export async function signedImageUrls(paths: string[], expiresIn = 21600) {
   if (!paths.length) return {} as Record<string, string>;
   const { data, error } = await supabase.storage
     .from(KEEPSAKE_BUCKET)
@@ -47,6 +47,6 @@ export async function signedKeepsakeUrls(paths: string[], expiresIn = 21600) {
   return map;
 }
 
-export async function deleteKeepsakeFile(path: string) {
+export async function deletePrivateImage(path: string) {
   await supabase.storage.from(KEEPSAKE_BUCKET).remove([path]);
 }

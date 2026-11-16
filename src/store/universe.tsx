@@ -72,9 +72,10 @@ function buildShared(raw: unknown): UniverseData {
     trips: stored.trips ?? seedData.trips,
     goals: stored.goals ?? seedData.goals,
     moneyTalks: stored.moneyTalks ?? seedData.moneyTalks,
-    dreams: stored.dreams ?? seedData.dreams,
     memories: stored.memories ?? seedData.memories,
     keepsakes: stored.keepsakes ?? seedData.keepsakes,
+    prayerCards: stored.prayerCards ?? seedData.prayerCards,
+    prayerBoardNote: stored.prayerBoardNote ?? seedData.prayerBoardNote,
     openWhen: stored.openWhen ?? seedData.openWhen,
     reflections: stored.reflections ?? seedData.reflections,
   };

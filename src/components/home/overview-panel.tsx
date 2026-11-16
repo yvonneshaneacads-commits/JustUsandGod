@@ -183,7 +183,7 @@ export function OverviewPanel({ className }: { className?: string }) {
         tone="peach"
         className="absolute bottom-2 right-2 w-[6.6rem] rotate-[-2deg] px-2 py-1.5"
       >
-        small steps build big dreams
+        small prayers, held together
       </StickyNote>
     </Panel>
   );

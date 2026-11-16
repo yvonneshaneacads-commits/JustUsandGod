@@ -5,7 +5,7 @@ import StayingClose from "./pages/StayingClose";
 import Faith from "./pages/Faith";
 import Reading from "./pages/Reading";
 import Money from "./pages/Money";
-import Dreams from "./pages/Dreams";
+import PrayerBoard from "./pages/PrayerBoard";
 import Memories from "./pages/Memories";
 import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
@@ -26,7 +26,8 @@ export const routers = [
       { path: "faith", element: <Faith /> },
       { path: "reading", element: <Reading /> },
       { path: "money", element: <Money /> },
-      { path: "dreams", element: <Dreams /> },
+      { path: "prayer-board", element: <PrayerBoard /> },
+      { path: "dreams", element: <PrayerBoard /> },
       { path: "memories", element: <Memories /> },
       { path: "settings", element: <Settings /> },
     ],

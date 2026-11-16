@@ -208,16 +208,15 @@ export interface MoneyTalk {
   actions: MoneyTalkAction[];
 }
 
-export interface Dream {
+export interface PrayerCard {
   id: string;
-  horizon: 1 | 3 | 5;
   title: string;
   description: string;
-  why: string;
-  budget?: number;
-  status: "dreaming" | "planning" | "progress" | "achieved" | "reimagined";
-  milestones: { id: string; text: string; done: boolean }[];
-  goalId?: string;
+  scripture?: string;
+  imagePath?: string;
+  status: "praying" | "waiting" | "answered" | "gratitude";
+  person: PersonId | "both";
+  createdAt: string;
 }
 
 export interface Memory {
@@ -230,6 +229,7 @@ export interface Memory {
   visibility: "shared" | "private";
   author: PersonId;
   palette: "peach" | "powder" | "butter" | "sage" | "lilac";
+  imagePath?: string;
 }
 
 export interface Keepsake {
@@ -297,10 +297,10 @@ export interface UniverseData {
   trips: Trip[];
   goals: Goal[];
   moneyTalks: MoneyTalk[];
-  dreams: Dream[];
-  lifeNote: string;
+  prayerBoardNote: string;
   memories: Memory[];
   keepsakes: Keepsake[];
+  prayerCards: PrayerCard[];
   openWhen: OpenWhenLetter[];
   reflections: WeeklyReflection[];
 }

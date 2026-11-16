@@ -31,11 +31,11 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import {
-  deleteKeepsakeFile,
-  keepsakeError,
-  signedKeepsakeUrls,
-  uploadKeepsake,
+  deletePrivateImage,
+  imageUploadError,
+  uploadPrivateImage,
 } from "@/lib/keepsakes";
+import { usePrivateImageUrls } from "@/hooks/use-private-images";
 import type { Keepsake, Memory, OpenWhenLetter, PersonId } from "@/lib/types";
 
 const KINDS: Memory["kind"][] = ["letter", "photo", "moment", "milestone", "date"];
@@ -66,39 +66,39 @@ export default function Memories() {
   const [letterDraft, setLetterDraft] = useState<OpenWhenLetter | null>(null);
   const [openLetter, setOpenLetter] = useState<OpenWhenLetter | null>(null);
   const [editingAnniversary, setEditingAnniversary] = useState(false);
-  const [keepsakeUrls, setKeepsakeUrls] = useState<Record<string, string>>({});
   const [uploadingKeepsake, setUploadingKeepsake] = useState(false);
+  const [memoryUploading, setMemoryUploading] = useState(false);
+  const [memoryPreview, setMemoryPreview] = useState<string | null>(null);
+  const memoryFileInput = useRef<HTMLInputElement>(null);
   const [viewingKeepsake, setViewingKeepsake] = useState<Keepsake | null>(null);
   const [keepsakeDraft, setKeepsakeDraft] = useState({ title: "", note: "" });
   const keepsakeInput = useRef<HTMLInputElement>(null);
 
+  const imagePaths = useMemo(() => {
+    const keepsakes = data.keepsakes.map((keepsake) => keepsake.path);
+    const memories = data.memories
+      .map((memory) => memory.imagePath)
+      .filter((path): path is string => Boolean(path));
+    return [...keepsakes, ...memories];
+  }, [data.keepsakes, data.memories]);
+  const imageUrls = usePrivateImageUrls(imagePaths);
+
   useEffect(() => {
-    const paths = data.keepsakes.map((keepsake) => keepsake.path);
-    if (!paths.length) {
-      setKeepsakeUrls({});
-      return;
-    }
-    let active = true;
-    signedKeepsakeUrls(paths).then((map) => {
-      if (active) setKeepsakeUrls(map);
-    });
-    return () => {
-      active = false;
-    };
-  }, [data.keepsakes]);
+    setMemoryPreview(null);
+  }, [memoryDraft?.id]);
 
   const addKeepsakes = async (files: FileList | null) => {
     if (!files?.length || uploadingKeepsake) return;
     setUploadingKeepsake(true);
     const added: Keepsake[] = [];
     for (const file of Array.from(files).slice(0, 6)) {
-      const problem = keepsakeError(file);
+      const problem = imageUploadError(file);
       if (problem) {
         toast(problem);
         continue;
       }
       try {
-        const path = await uploadKeepsake(spaceId, file);
+        const path = await uploadPrivateImage(spaceId, file);
         added.push({
           id: makeId("keep"),
           title: file.name.replace(/\.[^.]+$/, "").slice(0, 60) || "A little keepsake",
@@ -144,7 +144,7 @@ export default function Memories() {
   const removeKeepsake = async () => {
     if (!viewingKeepsake) return;
     if (!window.confirm("Remove this keepsake? The photo is deleted for both of you.")) return;
-    await deleteKeepsakeFile(viewingKeepsake.path);
+    await deletePrivateImage(viewingKeepsake.path);
     mutate((state) => ({
       ...state,
       keepsakes: state.keepsakes.filter((keepsake) => keepsake.id !== viewingKeepsake.id),
@@ -167,6 +167,28 @@ export default function Memories() {
       )
       .sort((a, b) => b.date.localeCompare(a.date));
   }, [data.memories, filter, query]);
+
+  const pickMemoryImage = async (file?: File) => {
+    if (!file || !memoryDraft) return;
+    const problem = imageUploadError(file);
+    if (problem) {
+      toast(problem);
+      return;
+    }
+    setMemoryUploading(true);
+    try {
+      const path = await uploadPrivateImage(spaceId, file);
+      setMemoryDraft({ ...memoryDraft, imagePath: path });
+      setMemoryPreview(URL.createObjectURL(file));
+    } catch (error) {
+      toast("That photo didn't upload", {
+        description: error instanceof Error ? error.message : "Try a smaller file?",
+      });
+    } finally {
+      setMemoryUploading(false);
+      if (memoryFileInput.current) memoryFileInput.current.value = "";
+    }
+  };
 
   const saveMemory = () => {
     if (!memoryDraft || !memoryDraft.title.trim()) {
@@ -317,6 +339,14 @@ export default function Memories() {
                       <Heart className="mt-1 h-3 w-3 shrink-0 text-coral/70" aria-hidden />
                     )}
                   </div>
+                  {memory.imagePath && imageUrls[memory.imagePath] && (
+                    <img
+                      src={imageUrls[memory.imagePath]}
+                      alt={memory.title}
+                      loading="lazy"
+                      className="mb-2 max-h-64 w-full rounded-xl border border-border/60 object-cover"
+                    />
+                  )}
                   <p className="font-read text-[0.78rem] leading-snug text-ink-soft">{memory.body}</p>
                   <div className="mt-1.5 flex flex-wrap items-center gap-1">
                     {memory.tags.map((tag) => (
@@ -489,9 +519,9 @@ export default function Memories() {
                     className="group overflow-hidden rounded-2xl border border-border/70 bg-card text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-note"
                   >
                     <span className="relative block aspect-square overflow-hidden bg-muted">
-                      {keepsakeUrls[keepsake.path] ? (
+                      {imageUrls[keepsake.path] ? (
                         <img
-                          src={keepsakeUrls[keepsake.path]}
+                          src={imageUrls[keepsake.path]}
                           alt={keepsake.title}
                           loading="lazy"
                           className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
@@ -537,7 +567,15 @@ export default function Memories() {
         </div>
       </div>
 
-      <Dialog open={Boolean(memoryDraft)} onOpenChange={(open) => !open && setMemoryDraft(null)}>
+      <Dialog
+        open={Boolean(memoryDraft)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setMemoryDraft(null);
+            setMemoryPreview(null);
+          }
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="hand text-[1.5rem]">Keep this one</DialogTitle>
@@ -571,6 +609,66 @@ export default function Memories() {
                 onChange={(event) => setMemoryDraft({ ...memoryDraft, body: event.target.value })}
                 className="sm:col-span-2"
               />
+              <div className="sm:col-span-2">
+                <p className="mb-1 text-[0.68rem] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+                  A photo (optional)
+                </p>
+                <input
+                  ref={memoryFileInput}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  className="sr-only"
+                  onChange={(event) => void pickMemoryImage(event.target.files?.[0])}
+                />
+                <div className="flex items-center gap-2.5 rounded-2xl border border-dashed border-border/80 bg-muted/30 p-2">
+                  <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-card">
+                    {memoryPreview || (memoryDraft.imagePath && imageUrls[memoryDraft.imagePath]) ? (
+                      <img
+                        src={memoryPreview ?? imageUrls[memoryDraft.imagePath!]}
+                        alt=""
+                        className="h-full w-full object-cover"
+                      />
+                    ) : memoryUploading ? (
+                      <Loader2 className="h-4 w-4 animate-spin text-sage" aria-hidden />
+                    ) : (
+                      <ImagePlus className="h-4 w-4 text-sage/70" aria-hidden />
+                    )}
+                  </div>
+                  <div className="flex flex-1 flex-wrap items-center gap-1.5">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-7 bg-card text-[0.62rem]"
+                      onClick={() => memoryFileInput.current?.click()}
+                      disabled={memoryUploading}
+                    >
+                      {memoryUploading ? (
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                      ) : (
+                        <ImagePlus className="h-3 w-3" />
+                      )}
+                      {memoryDraft.imagePath ? "Replace photo" : "Add a photo"}
+                    </Button>
+                    {memoryDraft.imagePath && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-7 text-[0.6rem]"
+                        onClick={() => {
+                          setMemoryDraft({ ...memoryDraft, imagePath: undefined });
+                          setMemoryPreview(null);
+                        }}
+                      >
+                        Remove
+                      </Button>
+                    )}
+                    <p className="w-full text-[0.55rem] text-muted-foreground">
+                      Private to the two of you · up to 10 MB.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
               <TextField
                 label="Tags (comma separated)"
                 value={memoryDraft.tags.join(", ")}
@@ -697,9 +795,9 @@ export default function Memories() {
           </DialogHeader>
 
           {viewingKeepsake &&
-            (keepsakeUrls[viewingKeepsake.path] ? (
+            (imageUrls[viewingKeepsake.path] ? (
               <img
-                src={keepsakeUrls[viewingKeepsake.path]}
+                src={imageUrls[viewingKeepsake.path]}
                 alt={viewingKeepsake.title}
                 className="max-h-[52vh] w-full rounded-2xl bg-muted object-contain"
               />

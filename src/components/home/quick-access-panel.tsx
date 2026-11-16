@@ -4,9 +4,9 @@ import {
   CalendarDays,
   Camera,
   Church,
+  HandHeart,
   PiggyBank,
   Sparkles,
-  Star,
 } from "lucide-react";
 import { Panel } from "@/components/kit/panel";
 import { cn } from "@/lib/utils";
@@ -20,10 +20,10 @@ const TILES: {
   rotate: string;
 }[] = [
   { to: "/planner", label: "Planner", icon: CalendarDays, tone: "powder", rotate: "-rotate-1" },
-  { to: "/faith", label: "Prayers", icon: Church, tone: "peach", rotate: "rotate-1" },
+  { to: "/faith", label: "Faith", icon: Church, tone: "peach", rotate: "rotate-1" },
   { to: "/reading", label: "Reading", icon: BookOpen, tone: "butter", rotate: "rotate-[0.5deg]" },
   { to: "/money", label: "Finances", icon: PiggyBank, tone: "sage", rotate: "-rotate-[0.5deg]" },
-  { to: "/dreams", label: "Dreams", icon: Star, tone: "powder", rotate: "rotate-1" },
+  { to: "/prayer-board", label: "Prayer Board", icon: HandHeart, tone: "lilac", rotate: "rotate-1" },
   { to: "/memories", label: "Memories", icon: Camera, tone: "butter", rotate: "-rotate-1" },
 ];
 

@@ -3,11 +3,11 @@ import {
   CalendarDays,
   Church,
   Heart,
+  HandHeart,
   House,
   Mail,
   PiggyBank,
   Settings2,
-  Star,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { Tint } from "@/components/kit/panel";
@@ -27,7 +27,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: "/faith", label: "Faith & Prayer", short: "Faith", icon: Church, tone: "butter" },
   { to: "/reading", label: "Reading", short: "Reading", icon: BookOpen, tone: "peach" },
   { to: "/money", label: "Money & Future", short: "Money", icon: PiggyBank, tone: "sage" },
-  { to: "/dreams", label: "Dreams Board", short: "Dreams", icon: Star, tone: "lilac" },
+  { to: "/prayer-board", label: "Prayer Board", short: "Prayers", icon: HandHeart, tone: "lilac" },
   { to: "/memories", label: "Memories & Letters", short: "Memories", icon: Mail, tone: "peach" },
   { to: "/settings", label: "Settings", short: "Settings", icon: Settings2, tone: "cream" },
 ];
