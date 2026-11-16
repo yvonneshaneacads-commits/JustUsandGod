@@ -1,5 +1,6 @@
 import { useUniverse } from "@/store/universe";
 import { MascotAvatar } from "@/components/kit/bits";
+import { MusicNotes } from "@/components/home/music-notes";
 import { WelcomePanel } from "@/components/home/welcome-panel";
 import { LocationsPanel } from "@/components/home/locations-panel";
 import { OverviewPanel } from "@/components/home/overview-panel";

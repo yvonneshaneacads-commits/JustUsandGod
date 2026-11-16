@@ -232,6 +232,16 @@ export interface Memory {
   imagePath?: string;
 }
 
+export interface MusicNote {
+  id: string;
+  person: PersonId;
+  title: string;
+  artist: string;
+  message: string;
+  audioPath?: string;
+  createdAt: string;
+}
+
 export interface Keepsake {
   id: string;
   title: string;
@@ -301,6 +311,7 @@ export interface UniverseData {
   memories: Memory[];
   keepsakes: Keepsake[];
   prayerCards: PrayerCard[];
+  musicNotes: MusicNote[];
   openWhen: OpenWhenLetter[];
   reflections: WeeklyReflection[];
 }

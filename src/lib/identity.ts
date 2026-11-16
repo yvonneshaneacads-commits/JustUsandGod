@@ -54,6 +54,7 @@ export function swapViewer(data: UniverseData): UniverseData {
     })),
     memories: data.memories.map((memory) => ({ ...memory, author: other(memory.author) })),
     keepsakes: data.keepsakes.map((keepsake) => ({ ...keepsake, author: other(keepsake.author) })),
+    musicNotes: data.musicNotes.map((note) => ({ ...note, person: other(note.person) })),
     prayerCards: data.prayerCards.map((card) => ({
       ...card,
       person: card.person === "both" ? "both" : other(card.person),

@@ -4,10 +4,11 @@ import {
   ChevronRight,
   House,
   Moon,
+  Music2,
   Sun,
   Sparkles,
 } from "lucide-react";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useNow, useUniverse } from "@/store/universe";
 import { buildNotifications } from "@/lib/notifications";
@@ -16,6 +17,7 @@ import { NAV_ITEMS } from "./nav-items";
 import { tintChip } from "@/components/kit/panel";
 import { MascotAvatar, WALLPAPER_URL } from "@/components/kit/bits";
 import { AmbientLayer } from "@/components/kit/ambient";
+import { startAmbient, stopAmbient } from "@/lib/ambient";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -39,6 +41,9 @@ function TopBar() {
   const timezone = data.people.you.timezone;
   const notices = buildNotifications(data);
   const isDark = data.settings.theme === "dark";
+  const [musicOn, setMusicOn] = useState(false);
+
+  useEffect(() => () => stopAmbient(), []);
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-card/95 shadow-[0_1px_0_0_hsl(var(--card))] backdrop-blur-md">
@@ -105,6 +110,30 @@ function TopBar() {
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (musicOn) {
+                stopAmbient();
+                setMusicOn(false);
+              } else {
+                startAmbient();
+                setMusicOn(true);
+              }
+            }}
+            aria-pressed={musicOn}
+            title={musicOn ? "Soft background music is on — tap to pause" : "Play soft background music"}
+            aria-label={musicOn ? "Pause background music" : "Play background music"}
+            className={cn(
+              "grid h-9 w-9 place-items-center rounded-full border transition",
+              musicOn
+                ? "border-sage/40 bg-sage-soft text-sage"
+                : "border-transparent text-ink-soft hover:border-border hover:bg-muted/70",
+            )}
+          >
+            <Music2 className="h-4 w-4" />
+          </button>
 
           <button
             type="button"

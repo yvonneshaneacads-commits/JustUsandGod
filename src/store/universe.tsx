@@ -75,6 +75,7 @@ function buildShared(raw: unknown): UniverseData {
     memories: stored.memories ?? seedData.memories,
     keepsakes: stored.keepsakes ?? seedData.keepsakes,
     prayerCards: stored.prayerCards ?? seedData.prayerCards,
+    musicNotes: stored.musicNotes ?? seedData.musicNotes,
     prayerBoardNote: stored.prayerBoardNote ?? seedData.prayerBoardNote,
     openWhen: stored.openWhen ?? seedData.openWhen,
     reflections: stored.reflections ?? seedData.reflections,
