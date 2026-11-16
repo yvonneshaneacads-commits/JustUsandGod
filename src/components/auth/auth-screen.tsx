@@ -49,10 +49,10 @@ export function AuthScreen({
           </div>
 
           <div className="grain relative p-6 sm:p-8">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-sage-soft px-2.5 py-1 text-[0.6rem] font-bold uppercase tracking-[0.12em] text-sage">
-              <Sparkles className="h-3 w-3" aria-hidden /> private, just for two
-            </span>
-            <h1 className="hand mt-2 text-[2rem] leading-none text-ink">Our Little Universe</h1>
+            
+            <h1 className="hand mt-2 text-[2rem] leading-none text-ink" style={{
+            fontFamily: "Cormorant Garamond"
+          }}>Our Little Universe</h1>
             <p className="mt-1 text-[0.76rem] leading-snug text-muted-foreground">
               {mode === "signin" ? "Welcome back. Your week, your prayers and your little plans are waiting." : "Make a quiet account — then invite the one person who belongs here."}
             </p>
