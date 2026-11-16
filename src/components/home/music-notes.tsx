@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Loader2, Music2, Pause, Pencil, Play, Plus, Trash2 } from "lucide-react";
+import { Loader2, Music2, Pause, Pencil, Play, Plus, Search, Trash2, Youtube } from "lucide-react";
 import { toast } from "sonner";
 import { makeId, useUniverse } from "@/store/universe";
+import { supabase } from "@/integrations/supabase/client";
 import type { MusicNote, PersonId } from "@/lib/types";
 import { MascotAvatar } from "@/components/kit/bits";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,12 @@ export function MusicNotes() {
   const { data, mutate, spaceId } = useUniverse();
   const [draft, setDraft] = useState<MusicNote | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [songInput, setSongInput] = useState("");
+  const [resolving, setResolving] = useState(false);
+  const [searchResults, setSearchResults] = useState<
+    { videoId: string; title: string; author: string; thumbnail: string }[]
+  >([]);
+  const [manualSearchUrl, setManualSearchUrl] = useState<string | null>(null);
   const [playingId, setPlayingId] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -41,16 +48,25 @@ export function MusicNotes() {
     };
   }, []);
 
+  const timeLabel = (seconds = 0) =>
+    `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+
   const togglePlay = async (note: MusicNote) => {
+    if (playingId === note.id) {
+      audioRef.current?.pause();
+      setPlayingId(null);
+      return;
+    }
+    if (note.youtubeId) {
+      audioRef.current?.pause();
+      audioRef.current = null;
+      setPlayingId(note.id);
+      return;
+    }
     if (!note.audioPath) return;
     const url = urls[note.audioPath];
     if (!url) {
       toast("Still fetching that clip…");
-      return;
-    }
-    if (playingId === note.id) {
-      audioRef.current?.pause();
-      setPlayingId(null);
       return;
     }
     audioRef.current?.pause();
@@ -62,6 +78,68 @@ export function MusicNotes() {
       setPlayingId(note.id);
     } catch {
       toast("That clip couldn't play", { description: "Try uploading it again as an MP3." });
+    }
+  };
+
+  const chooseSong = (result: { videoId: string; title: string; author: string }) => {
+    setDraft((current) =>
+      current
+        ? { ...current, youtubeId: result.videoId, title: result.title, artist: result.author }
+        : current,
+    );
+    setSearchResults([]);
+    setSongInput("");
+  };
+
+  const findSong = async () => {
+    const value = songInput.trim();
+    if (!value || resolving || !draft) return;
+    setResolving(true);
+    const looksLikeLink = /youtu\.?be|youtube\.com|^[A-Za-z0-9_-]{11}$/i.test(value);
+    try {
+      if (looksLikeLink) {
+        const { data, error } = await supabase.functions.invoke("youtube-lookup-76b8d4cea638", {
+          body: { action: "resolve", url: value },
+        });
+        if (error || data?.error) {
+          toast("We couldn't read that song", { description: data?.error ?? error?.message });
+          return;
+        }
+        setDraft({
+          ...draft,
+          youtubeId: data.videoId,
+          title: data.title,
+          artist: data.author,
+          startSeconds: data.startSeconds || draft.startSeconds || 0,
+        });
+        setSearchResults([]);
+        setManualSearchUrl(null);
+        setSongInput("");
+        toast("Song found", { description: data.title });
+        return;
+      }
+
+      const { data, error } = await supabase.functions.invoke("youtube-lookup-76b8d4cea638", {
+        body: { action: "search", query: value },
+      });
+      if (error || data?.error) {
+        toast("Search didn't answer", { description: data?.error ?? error?.message });
+        return;
+      }
+      if (data.configured && data.results?.length) {
+        setSearchResults(data.results);
+        setManualSearchUrl(null);
+        return;
+      }
+      const url =
+        data.searchUrl ?? `https://www.youtube.com/results?search_query=${encodeURIComponent(value)}`;
+      setManualSearchUrl(url);
+      window.open(url, "_blank", "noopener");
+      toast("Opening YouTube search", {
+        description: "Pick the song there, then paste its link back here.",
+      });
+    } finally {
+      setResolving(false);
     }
   };
 
@@ -180,11 +258,11 @@ export function MusicNotes() {
               <button
                 type="button"
                 onClick={() => note && void togglePlay(note)}
-                disabled={!note?.audioPath}
+                disabled={!note?.youtubeId && !note?.audioPath}
                 aria-label={playing ? "Pause the song" : "Play the song"}
                 className={cn(
                   "grid h-7 w-7 shrink-0 place-items-center rounded-full transition",
-                  note?.audioPath
+                  note?.youtubeId || note?.audioPath
                     ? "bg-sage text-primary-foreground hover:bg-sage/90"
                     : "bg-muted text-muted-foreground",
                 )}
@@ -196,7 +274,8 @@ export function MusicNotes() {
                   {note?.title || "No song yet"}
                 </p>
                 <p className="truncate text-[0.55rem] leading-tight text-muted-foreground">
-                  {note?.artist || (mine ? "Attach a clip up to 10 MB" : "Nothing playing")}
+                  {note?.artist || (mine ? "Find it on YouTube or attach a clip" : "Nothing playing")}
+                  {note?.youtubeId && note.startSeconds ? ` · from ${timeLabel(note.startSeconds)}` : ""}
                 </p>
               </div>
               <span className="flex items-end gap-[3px]" aria-hidden>
@@ -214,6 +293,21 @@ export function MusicNotes() {
               <Music2 className="h-3 w-3 text-muted-foreground" aria-hidden />
             </div>
 
+            {playing && note?.youtubeId && (
+              <div className="mt-1.5 overflow-hidden rounded-xl border border-border/70 bg-black/10">
+                <iframe
+                  key={`${note.id}-${note.startSeconds ?? 0}`}
+                  src={`https://www.youtube-nocookie.com/embed/${note.youtubeId}?start=${
+                    note.startSeconds ?? 0
+                  }&autoplay=1&rel=0&modestbranding=1&playsinline=1`}
+                  title={note.title || "Our song"}
+                  allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                  allowFullScreen
+                  className="aspect-video w-full border-0"
+                />
+              </div>
+            )}
+
             {mine && (
               <button
                 type="button"
@@ -228,7 +322,17 @@ export function MusicNotes() {
         );
       })}
 
-      <Dialog open={Boolean(draft)} onOpenChange={(open) => !open && setDraft(null)}>
+      <Dialog
+        open={Boolean(draft)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setDraft(null);
+            setSearchResults([]);
+            setManualSearchUrl(null);
+            setSongInput("");
+          }
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="hand text-[1.5rem]">
@@ -241,11 +345,104 @@ export function MusicNotes() {
 
           {draft && (
             <div className="space-y-2.5">
+              <div className="space-y-2 rounded-2xl border border-dashed border-border/80 bg-muted/25 p-2.5">
+                <p className="flex items-center gap-1.5 text-[0.62rem] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+                  <Youtube className="h-3.5 w-3.5 text-sage" aria-hidden /> Song from YouTube
+                </p>
+                <div className="flex gap-1.5">
+                  <input
+                    value={songInput}
+                    onChange={(event) => setSongInput(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        void findSong();
+                      }
+                    }}
+                    placeholder="Paste a YouTube link, or type a song to search"
+                    className="h-9 min-w-0 flex-1 rounded-xl border border-input bg-card px-2.5 text-[0.74rem] outline-none focus-visible:border-sage/60"
+                  />
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-9 bg-card text-[0.64rem]"
+                    onClick={() => void findSong()}
+                    disabled={resolving || !songInput.trim()}
+                  >
+                    {resolving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Search className="h-3 w-3" />}
+                    Find
+                  </Button>
+                </div>
+
+                {searchResults.length > 0 && (
+                  <ul className="max-h-44 space-y-1 overflow-y-auto">
+                    {searchResults.map((result) => (
+                      <li key={result.videoId}>
+                        <button
+                          type="button"
+                          onClick={() => chooseSong(result)}
+                          className="flex w-full items-center gap-2 rounded-xl bg-card/80 p-1.5 text-left transition hover:bg-card"
+                        >
+                          <img
+                            src={result.thumbnail}
+                            alt=""
+                            className="h-9 w-16 shrink-0 rounded-md object-cover"
+                          />
+                          <span className="min-w-0">
+                            <span className="block truncate text-[0.68rem] font-bold">{result.title}</span>
+                            <span className="block truncate text-[0.55rem] text-muted-foreground">
+                              {result.author}
+                            </span>
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {draft.youtubeId && (
+                  <div className="flex items-center gap-2 rounded-xl bg-card/85 p-1.5">
+                    <img
+                      src={`https://i.ytimg.com/vi/${draft.youtubeId}/hqdefault.jpg`}
+                      alt=""
+                      className="h-10 w-16 shrink-0 rounded-md object-cover"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[0.68rem] font-bold">{draft.title || "YouTube song"}</p>
+                      <p className="truncate text-[0.55rem] text-muted-foreground">
+                        {draft.artist || "YouTube"}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setDraft({ ...draft, youtubeId: undefined })}
+                      className="shrink-0 text-[0.55rem] font-bold text-muted-foreground transition hover:text-destructive"
+                    >
+                      remove
+                    </button>
+                  </div>
+                )}
+
+                {manualSearchUrl && (
+                  <a
+                    href={manualSearchUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-[0.6rem] font-bold text-sage underline"
+                  >
+                    Open YouTube search
+                  </a>
+                )}
+                <p className="text-[0.55rem] leading-snug text-muted-foreground">
+                  Typing a song opens YouTube search; paste the link back and we&apos;ll read its title and channel.
+                </p>
+              </div>
+
               <TextField
                 label="Song"
                 value={draft.title}
                 onChange={(event) => setDraft({ ...draft, title: event.target.value })}
-                placeholder="Our Forever"
+                placeholder="Make It With You"
               />
               <TextField
                 label="Artist"
@@ -253,6 +450,45 @@ export function MusicNotes() {
                 onChange={(event) => setDraft({ ...draft, artist: event.target.value })}
                 placeholder="Who sings it"
               />
+              <div className="rounded-2xl border border-dashed border-border/80 bg-muted/25 p-2.5">
+                <p className="text-[0.62rem] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+                  Where it starts
+                </p>
+                <div className="mt-1.5 grid grid-cols-2 gap-2">
+                  <TextField
+                    label="Minutes"
+                    type="number"
+                    min={0}
+                    value={Math.floor((draft.startSeconds ?? 0) / 60)}
+                    onChange={(event) => {
+                      const minutes = Math.max(0, Number(event.target.value) || 0);
+                      setDraft({
+                        ...draft,
+                        startSeconds: minutes * 60 + ((draft.startSeconds ?? 0) % 60),
+                      });
+                    }}
+                  />
+                  <TextField
+                    label="Seconds"
+                    type="number"
+                    min={0}
+                    max={59}
+                    value={(draft.startSeconds ?? 0) % 60}
+                    onChange={(event) => {
+                      const seconds = Math.min(59, Math.max(0, Number(event.target.value) || 0));
+                      setDraft({
+                        ...draft,
+                        startSeconds: Math.floor((draft.startSeconds ?? 0) / 60) * 60 + seconds,
+                      });
+                    }}
+                  />
+                </div>
+                <p className="mt-1 text-[0.55rem] text-muted-foreground">
+                  The card shows this time and the player begins there.
+                  {(draft.startSeconds ?? 0) > 0 ? ` Currently ${timeLabel(draft.startSeconds)}.` : ""}
+                </p>
+              </div>
+
               <TextareaField
                 label="Your line to them"
                 value={draft.message}

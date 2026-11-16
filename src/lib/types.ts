@@ -239,6 +239,8 @@ export interface MusicNote {
   artist: string;
   message: string;
   audioPath?: string;
+  youtubeId?: string;
+  startSeconds?: number;
   createdAt: string;
 }
 
