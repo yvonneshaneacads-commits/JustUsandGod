@@ -32,13 +32,17 @@ The YouTube lookup function has no Enter dependencies. With the Supabase CLI:
 supabase login
 supabase link --project-ref <your-project-ref>
 supabase functions deploy youtube-lookup-76b8d4cea638
+supabase functions deploy weather-lookup-76b8d4cea638
 ```
 
-It needs no secrets. Keep the name — the app calls it by this exact name.
+Neither needs secrets. Keep the names — the app calls them by these exact names.
 Add this to `supabase/config.toml` so JWT stays required:
 
 ```toml
 [functions.youtube-lookup-76b8d4cea638]
+verify_jwt = true
+
+[functions.weather-lookup-76b8d4cea638]
 verify_jwt = true
 ```
 

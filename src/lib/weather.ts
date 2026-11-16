@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 export interface WeatherSnapshot {
   temperature: number | null;
@@ -48,8 +49,8 @@ export function weatherLabel(code: number | null): string {
 }
 
 /**
- * Live weather for a city, from Open-Meteo (no key required).
- * Coordinates are cached locally and readings for ten minutes.
+ * Live weather for a city. The lookup runs in a backend function so browser
+ * network and CORS restrictions cannot hide it, then caches for ten minutes.
  */
 export function useWeather(city: string, country: string) {
   const [snapshot, setSnapshot] = useState<WeatherSnapshot>(EMPTY);
@@ -60,10 +61,8 @@ export function useWeather(city: string, country: string) {
       setLoading(false);
       return;
     }
-    let active = true;
-    const controller = new AbortController();
-    const cacheKey = `${city.trim()}|${country.trim()}`;
 
+    const cacheKey = `${city.trim()}|${country.trim()}`;
     const cached = memory.get(cacheKey);
     if (cached && Date.now() - cached.at < CACHE_MS) {
       setSnapshot(cached.snapshot);
@@ -71,70 +70,32 @@ export function useWeather(city: string, country: string) {
       return;
     }
 
-    setSnapshot(EMPTY);
+    let active = true;
     setLoading(true);
 
     (async () => {
-      let coords: { latitude: number; longitude: number } | null = null;
-      const coordKey = `weather-coords:${cacheKey}`;
-      try {
-        const raw = localStorage.getItem(coordKey);
-        if (raw) coords = JSON.parse(raw) as { latitude: number; longitude: number };
-      } catch {
-        /* ignore */
-      }
+      const { data, error } = await supabase.functions.invoke("weather-lookup-76b8d4cea638", {
+        body: { city: city.trim(), country: country.trim() },
+      });
+      if (error || !data || data.error || data.temperature == null) return;
 
-      if (!coords) {
-        const geoResponse = await fetch(
-          `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(
-            city.trim(),
-          )}&count=5&language=en&format=json`,
-          { signal: controller.signal },
-        );
-        const geo = await geoResponse.json().catch(() => null);
-        const results: Array<{ latitude: number; longitude: number; country?: string }> =
-          Array.isArray(geo?.results) ? geo.results : [];
-        const wanted = country.trim().toLowerCase();
-        const match =
-          results.find((item) => String(item.country ?? "").toLowerCase() === wanted) ?? results[0];
-        if (!match) return;
-        coords = { latitude: Number(match.latitude), longitude: Number(match.longitude) };
-        try {
-          localStorage.setItem(coordKey, JSON.stringify(coords));
-        } catch {
-          /* ignore */
-        }
-      }
-
-      const forecastResponse = await fetch(
-        `https://api.open-meteo.com/v1/forecast?latitude=${coords.latitude}&longitude=${coords.longitude}&current=temperature_2m,weather_code,is_day&timezone=auto`,
-        { signal: controller.signal },
-      );
-      const forecast = await forecastResponse.json().catch(() => null);
-      const current = forecast?.current;
-      if (!current || current.temperature_2m == null) return;
-
-      const code = Number(current.weather_code ?? 0);
+      const code = Number(data.code ?? 0);
       const next: WeatherSnapshot = {
-        temperature: Number(current.temperature_2m),
+        temperature: Number(data.temperature),
         code,
-        isDay: Number(current.is_day ?? 1) !== 0,
+        isDay: Boolean(data.isDay),
         label: weatherLabel(code),
       };
-
       memory.set(cacheKey, { snapshot: next, at: Date.now() });
       if (active) setSnapshot(next);
     })()
-      .catch((error: unknown) => {
-        if ((error as { name?: string })?.name === "AbortError") return;
-      })
+      .catch(() => undefined)
       .finally(() => {
         if (active) setLoading(false);
       });
 
     return () => {
       active = false;
-      controller.abort();
     };
   }, [city, country]);
 

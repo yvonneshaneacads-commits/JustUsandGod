@@ -5,3 +5,6 @@ verify_jwt = true
 
 [functions.youtube-lookup-76b8d4cea638]
 verify_jwt = true
+
+[functions.weather-lookup-76b8d4cea638]
+verify_jwt = true
