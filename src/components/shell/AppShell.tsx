@@ -17,7 +17,7 @@ import { NAV_ITEMS } from "./nav-items";
 import { tintChip } from "@/components/kit/panel";
 import { MascotAvatar, WALLPAPER_URL } from "@/components/kit/bits";
 import { AmbientLayer } from "@/components/kit/ambient";
-import { startAmbient, stopAmbient } from "@/lib/ambient";
+import { YouTubeAmbient } from "@/components/music/youtube-ambient";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -41,11 +41,10 @@ function TopBar() {
   const timezone = data.people.you.timezone;
   const notices = buildNotifications(data);
   const isDark = data.settings.theme === "dark";
-  const [musicOn, setMusicOn] = useState(false);
-
-  useEffect(() => () => stopAmbient(), []);
+  const [musicOpen, setMusicOpen] = useState(false);
 
   return (
+    <>
     <header className="sticky top-0 z-40 border-b border-border/60 bg-card/95 shadow-[0_1px_0_0_hsl(var(--card))] backdrop-blur-md">
       <div className="mx-auto flex h-14 w-full max-w-[1680px] items-center gap-3 px-3 sm:px-4">
         <div className="hidden items-center gap-1.5 pr-1 md:flex" aria-hidden>
@@ -113,21 +112,13 @@ function TopBar() {
 
           <button
             type="button"
-            onClick={() => {
-              if (musicOn) {
-                stopAmbient();
-                setMusicOn(false);
-              } else {
-                startAmbient();
-                setMusicOn(true);
-              }
-            }}
-            aria-pressed={musicOn}
-            title={musicOn ? "Soft background music is on — tap to pause" : "Play soft background music"}
-            aria-label={musicOn ? "Pause background music" : "Play background music"}
+            onClick={() => setMusicOpen((open) => !open)}
+            aria-pressed={musicOpen}
+            title={musicOpen ? "Hide our song" : "Play our song"}
+            aria-label={musicOpen ? "Hide our background music" : "Play our background music"}
             className={cn(
               "grid h-9 w-9 place-items-center rounded-full border transition",
-              musicOn
+              musicOpen
                 ? "border-sage/40 bg-sage-soft text-sage"
                 : "border-transparent text-ink-soft hover:border-border hover:bg-muted/70",
             )}
@@ -162,6 +153,8 @@ function TopBar() {
       </div>
 
     </header>
+      {musicOpen && <YouTubeAmbient onClose={() => setMusicOpen(false)} />}
+    </>
   );
 }
 
