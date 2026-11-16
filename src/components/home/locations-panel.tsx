@@ -1,11 +1,51 @@
-import { ArrowRight, Clock3, Compass, MapPin } from "lucide-react";
+import { ArrowRight, Clock3, Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Compass, MapPin, Moon, Sun } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useNow, useUniverse } from "@/store/universe";
 import { formatDiff, formatWeekday, zoneDifference } from "@/lib/time";
 import { LiveClock, MascotAvatar } from "@/components/kit/bits";
 import { Panel } from "@/components/kit/panel";
 import { cn } from "@/lib/utils";
+import { useWeather } from "@/lib/weather";
 import type { PersonId } from "@/lib/types";
+
+function WeatherGlyph({
+  code,
+  isDay,
+  className,
+}: {
+  code: number | null;
+  isDay: boolean;
+  className?: string;
+}) {
+  if (code === null) return <Cloud className={className} aria-hidden />;
+  if (code === 0) {
+    return isDay ? <Sun className={className} aria-hidden /> : <Moon className={className} aria-hidden />;
+  }
+  if (code === 1 || code === 2) {
+    return isDay ? <CloudSun className={className} aria-hidden /> : <Cloud className={className} aria-hidden />;
+  }
+  if (code === 3) return <Cloud className={className} aria-hidden />;
+  if (code === 45 || code === 48) return <CloudFog className={className} aria-hidden />;
+  if (code >= 71 && code <= 77) return <CloudSnow className={className} aria-hidden />;
+  if (code === 85 || code === 86) return <CloudSnow className={className} aria-hidden />;
+  if (code >= 95) return <CloudLightning className={className} aria-hidden />;
+  return <CloudRain className={className} aria-hidden />;
+}
+
+function WeatherLine({ city, country }: { city: string; country: string }) {
+  const weather = useWeather(city, country);
+  if (weather.temperature == null) return null;
+  return (
+    <span
+      className="inline-flex w-fit items-center gap-1 rounded-full bg-card/75 px-1.5 py-0.5 text-[0.6rem] font-semibold text-ink-soft shadow-sm"
+      title={`Live weather in ${city} — Open-Meteo`}
+    >
+      <WeatherGlyph code={weather.code} isDay={weather.isDay} className="h-3 w-3 text-sage" />
+      <span className="tabular-nums">{Math.round(weather.temperature)}°</span>
+      <span className="text-muted-foreground">· {weather.label}</span>
+    </span>
+  );
+}
 
 function PersonTime({ personId }: { personId: PersonId }) {
   const { data } = useUniverse();
@@ -51,6 +91,7 @@ export function LocationsPanel({ className }: { className?: string }) {
     <Panel
       title="Our Locations & Time"
       icon={<Compass className="h-3.5 w-3.5 text-sage" aria-hidden />}
+      action={<span className="text-[0.52rem]">weather · Open-Meteo</span>}
       className={cn("relative", className)}
       bodyClassName="p-3.5 pb-14 sm:p-4 sm:pb-14"
     >
