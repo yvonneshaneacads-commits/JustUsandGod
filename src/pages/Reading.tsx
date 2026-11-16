@@ -260,7 +260,25 @@ export default function Reading() {
           <EmptyState
             icon={<BookOpen className="h-5 w-5" />}
             title="No reading plan yet"
-            note="Start with one short devotional or a book you both keep meaning to read."
+            note="Add a book or devotional, list the chapters, and tick each one as you go — together or on your own."
+            action={
+              <Button
+                size="sm"
+                variant="note"
+                className="mt-1"
+                onClick={() =>
+                  setPlanDraft({
+                    title: "",
+                    kind: "Devotional",
+                    startDate: new Date().toISOString().slice(0, 10),
+                    targetDate: new Date(Date.now() + 86400000 * 30).toISOString().slice(0, 10),
+                    chapters: "",
+                  })
+                }
+              >
+                <Plus className="h-3 w-3" /> Add our first plan
+              </Button>
+            }
           />
         </SectionCard>
       ) : (

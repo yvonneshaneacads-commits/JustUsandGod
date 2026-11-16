@@ -474,7 +474,7 @@ export default function Planner() {
               return (
                 <Panel
                   key={personId}
-                  title={`${personId === "you" ? "You" : "Me"} (${person.nickname})`}
+                  title={person.name}
                   icon={<Clock3 className="h-3.5 w-3.5 text-sage" aria-hidden />}
                   action={<span>{person.timezone.replace("_", " ")}</span>}
                   tint={personId === "you" ? "butter" : "powder"}
@@ -583,7 +583,7 @@ export default function Planner() {
                       className="w-full justify-start text-[0.65rem]"
                       onClick={() => setEditing(emptyDraft(personId, selectedDay))}
                     >
-                      <Plus className="h-3 w-3" /> Add to {person.nickname}&apos;s day
+                      <Plus className="h-3 w-3" /> Add to {person.name}&apos;s day
                     </Button>
                   )}
                 </Panel>
@@ -611,8 +611,16 @@ export default function Planner() {
                     size="sm"
                     variant="outline"
                     onClick={() => {
-                      const nextDay = weekOverlaps.findIndex((windows) => windows.length > 0);
-                      if (nextDay >= 0) setSelectedDay(nextDay);
+                      const nextDay = weekOverlaps.findIndex(
+                        (windows, index) => index !== selectedDay && windows.length > 0,
+                      );
+                      if (nextDay >= 0) {
+                        setSelectedDay(nextDay);
+                      } else {
+                        toast("No shared window this week yet", {
+                          description: "Add your open hours and busy blocks first — we only count real free time.",
+                        });
+                      }
                     }}
                   >
                     Find another day
@@ -665,6 +673,12 @@ export default function Planner() {
               </Button>
             }
           >
+            {!currentReflection && (
+              <p className="mb-2 rounded-xl border border-dashed border-border/80 bg-butter-soft/60 px-2.5 py-1.5 text-[0.62rem] leading-snug text-ink-soft">
+                Nothing written for this week yet. Use “Add a thought” for each of the three things you loved, then
+                the three you would like to grow.
+              </p>
+            )}
             <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
               {(["love", "improve"] as const).map((list) => {
                 const entries = currentReflection?.entries.filter((entry) => entry.list === list) ?? [];
@@ -798,8 +812,8 @@ export default function Planner() {
                   }))
                 }
                 options={[
-                  { value: "you", label: `${data.people.you.nickname} (you)` },
-                  { value: "me", label: data.people.me.nickname },
+                  { value: "you", label: data.people.you.name },
+                  { value: "me", label: data.people.me.name },
                 ]}
               />
 
@@ -871,7 +885,7 @@ export default function Planner() {
                   <div key={personId} className="flex items-center justify-between gap-2 rounded-xl bg-muted/50 px-2.5 py-1.5">
                     <div>
                       <p className="text-[0.66rem] font-bold">
-                        {personId === "you" ? "You" : "Me"} ({person.nickname})
+                        {person.name}
                       </p>
                       <p className="text-[0.58rem] text-muted-foreground">
                         {person.city} · {person.timezone.replace("_", " ")}
@@ -959,6 +973,12 @@ export default function Planner() {
               </button>
             }
           >
+            {data.rituals.length === 0 && (
+              <p className="rounded-xl border border-dashed border-border/80 bg-card/60 px-2 py-2 text-[0.62rem] leading-snug text-muted-foreground">
+                No rituals yet. Add the goodnight call, a date night, or a Sunday check-in and we&apos;ll protect the
+                time for you.
+              </p>
+            )}
             <ul className="flex flex-col gap-1.5">
               {data.rituals.map((ritual) => (
                 <li key={ritual.id} className="rounded-xl border border-border/70 bg-card/80 p-2">
@@ -1036,8 +1056,8 @@ export default function Planner() {
                 value={editing.person}
                 onChange={(value) => setEditing({ ...editing, person: value as PersonId })}
                 options={[
-                  { value: "you", label: `You (${data.people.you.nickname})` },
-                  { value: "me", label: `Me (${data.people.me.nickname})` },
+                  { value: "you", label: data.people.you.name },
+                  { value: "me", label: data.people.me.name },
                 ]}
               />
               <SelectField

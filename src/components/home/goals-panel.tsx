@@ -16,13 +16,17 @@ export function GoalsPanel({ className }: { className?: string }) {
   if (!featured) {
     return (
       <Panel title="Shared Goals" className={className}>
-        <div className="flex flex-col items-center gap-2 py-6 text-center">
-          <p className="hand text-[1.1rem] text-sage">A blank page for our future</p>
+        <div className="flex flex-col items-center gap-2 px-3 py-5 text-center">
+          <p className="hand text-[1.15rem] leading-tight text-sage">A blank page for our future</p>
+          <p className="max-w-[30ch] text-[0.64rem] leading-snug text-muted-foreground">
+            Name a fund, set the target, then add what each of you puts in. Progress and the finish date work
+            themselves out.
+          </p>
           <Link
             to="/money"
-            className="inline-flex items-center gap-1 rounded-full bg-sage-soft px-3 py-1 text-[0.7rem] font-bold text-sage"
+            className="inline-flex items-center gap-1 rounded-full bg-sage-soft px-3 py-1 text-[0.7rem] font-bold text-sage hover:bg-sage/15"
           >
-            <Plus className="h-3 w-3" /> Add our first goal
+            <Plus className="h-3 w-3" /> Create our first fund
           </Link>
         </div>
       </Panel>

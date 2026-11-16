@@ -86,7 +86,7 @@ export default function Settings() {
               return (
                 <SectionCard
                   key={personId}
-                  title={personId === "you" ? "You" : "Me"}
+                  title={person.name}
                   subtitle="Names, place and the animal that feels like you."
                   action={<MascotAvatar name={person.companion} className="h-9 w-9" />}
                 >
@@ -155,7 +155,7 @@ export default function Settings() {
 
           <SectionCard
             title="Our shared words"
-            subtitle="The greeting and verse that show up on your dashboard."
+            subtitle="Only what you write here appears on the dashboard — leave anything blank until you choose it."
             action={<Heart className="h-4 w-4 text-coral" aria-hidden />}
           >
             <div className="space-y-2.5">
@@ -163,6 +163,7 @@ export default function Settings() {
                 <input
                   value={draftNote}
                   onChange={(event) => setDraftNote(event.target.value)}
+                  placeholder="A line you want to see every morning"
                   className="h-10 w-full rounded-xl border border-input bg-card px-3 text-[0.85rem]"
                 />
               </Field>
@@ -170,6 +171,7 @@ export default function Settings() {
                 <textarea
                   value={draftVerse}
                   onChange={(event) => setDraftVerse(event.target.value)}
+                  placeholder="A verse, a line from a song, anything you want to read each morning."
                   rows={2}
                   className="w-full rounded-xl border border-input bg-card px-3 py-2 font-read text-[0.85rem]"
                 />
@@ -178,6 +180,7 @@ export default function Settings() {
                 <Field label="Our anniversary">
                   <input
                     type="date"
+                    aria-label="Our anniversary"
                     value={settings.anniversary}
                     onChange={(event) => patchSettings({ anniversary: event.target.value })}
                     className="h-10 w-full rounded-xl border border-input bg-card px-3 text-[0.85rem]"
@@ -371,20 +374,21 @@ export default function Settings() {
 
           <Panel title="Start fresh" icon={<RotateCcw className="h-3.5 w-3.5 text-sage" aria-hidden />}>
             <p className="text-[0.66rem] leading-snug text-muted-foreground">
-              Restores the gentle sample week. Anything you have written here will be replaced.
+              Empties every section and leaves you a blank universe to write from scratch. Anything either of you has
+              added will be replaced — there is no undo.
             </p>
             <Button
               variant="outline"
               size="sm"
               className="mt-1.5 w-full"
               onClick={() => {
-                if (window.confirm("Restore the sample universe? Your current entries will be replaced.")) {
+                if (window.confirm("Empty the whole universe? Everything either of you has added will be removed.")) {
                   reset();
-                  toast("A fresh little universe");
+                  toast("A blank little universe, ready for you");
                 }
               }}
             >
-              <RotateCcw className="h-3 w-3" /> Restore sample data
+              <RotateCcw className="h-3 w-3" /> Empty our universe
             </Button>
           </Panel>
 

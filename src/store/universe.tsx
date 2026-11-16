@@ -327,15 +327,12 @@ export function UniverseProvider({ children }: { children: ReactNode }) {
 
   const createUniverse = useCallback(
     async (you: PersonSeed, partner: PersonSeed) => {
-      // The starter week is written with our own names instead of placeholders.
-      const personalised = JSON.parse(
-        JSON.stringify(seedData).split("Onni").join(you.name).split("Navi").join(partner.name),
-      ) as UniverseData;
+      // A new universe starts empty: only the two of you fill it in.
       const initial: UniverseData = {
-        ...personalised,
+        ...seedData,
         people: {
-          you: { ...personalised.people.you, ...you, id: "you" },
-          me: { ...personalised.people.me, ...partner, id: "me" },
+          you: { ...seedData.people.you, ...you, id: "you" },
+          me: { ...seedData.people.me, ...partner, id: "me" },
         },
       };
       const { error } = await supabase.rpc("universe_create_space", {

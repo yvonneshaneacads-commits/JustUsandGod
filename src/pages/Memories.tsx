@@ -170,8 +170,30 @@ export default function Memories() {
             <SectionCard title="An empty page, for now">
               <EmptyState
                 icon={<Camera className="h-5 w-5" />}
-                title="No keepsakes match yet"
-                note="A sentence, a date, a screenshot — anything you don't want to lose."
+                title="Nothing kept here yet"
+                note="Start with one memory: a first call, a parcel, an ordinary evening. Add a date and a few lines, and it lives here."
+                action={
+                  <Button
+                    size="sm"
+                    variant="note"
+                    className="mt-1"
+                    onClick={() =>
+                      setMemoryDraft({
+                        id: makeId("memory"),
+                        title: "",
+                        date: today,
+                        body: "",
+                        tags: [],
+                        kind: "moment",
+                        visibility: "shared",
+                        author: "you",
+                        palette: "peach",
+                      })
+                    }
+                  >
+                    <Plus className="h-3 w-3" /> Keep our first memory
+                  </Button>
+                }
               />
             </SectionCard>
           ) : (
@@ -257,7 +279,9 @@ export default function Memories() {
                 );
               })}
               {data.openWhen.length === 0 && (
-                <li className="text-[0.64rem] text-muted-foreground">Write the first one for a hard day.</li>
+                <li className="rounded-lg border border-dashed border-border/80 bg-card/60 px-2 py-2 text-[0.62rem] leading-snug text-muted-foreground">
+                  No letters yet. Write one for a hard day, a birthday, or the day you finally see each other.
+                </li>
               )}
             </ul>
           </Panel>
@@ -296,7 +320,9 @@ export default function Memories() {
                     aria-label="Edit our anniversary date"
                     title="Edit our anniversary"
                   >
-                    {formatDateIn(new Date(data.settings.anniversary), "UTC", true)}
+                    {data.settings.anniversary
+                      ? formatDateIn(new Date(data.settings.anniversary), "UTC", true)
+                      : "Set our date"}
                     <Pencil className="h-2.5 w-2.5 text-muted-foreground" aria-hidden />
                   </button>
                 )}
@@ -460,8 +486,8 @@ export default function Memories() {
                 value={letterDraft.from}
                 onChange={(value) => setLetterDraft({ ...letterDraft, from: value as PersonId })}
                 options={[
-                  { value: "you", label: data.people.you.nickname },
-                  { value: "me", label: data.people.me.nickname },
+                  { value: "you", label: data.people.you.name },
+                  { value: "me", label: data.people.me.name },
                 ]}
               />
               <TextField

@@ -104,6 +104,11 @@ export default function Dreams() {
         </Button>
       </PageHeading>
 
+      <p className="rounded-xl border border-dashed border-border/80 bg-card/60 px-3 py-1.5 text-[0.64rem] leading-snug text-muted-foreground">
+        Start with one dream per horizon — a small habit for this year, a possibility for three, the life you are
+        aiming at for five. You can move anything between them later.
+      </p>
+
       <div className="grid grid-cols-1 gap-3 xl:grid-cols-12">
         <SectionCard
           className="xl:col-span-8"
@@ -114,6 +119,7 @@ export default function Dreams() {
           <textarea
             value={lifeNote}
             onChange={(event) => setLifeNote(event.target.value)}
+            placeholder="Write the kind of life you want to build together…"
             rows={3}
             className="w-full rounded-xl border border-input bg-butter-soft/50 px-3 py-2 font-read text-[0.85rem] leading-snug text-ink-soft"
           />

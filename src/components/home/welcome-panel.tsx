@@ -1,4 +1,5 @@
 import { Heart, Sparkles } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useUniverse } from "@/store/universe";
 import { CompanionGroup } from "@/components/kit/bits";
 import { StickyNote, TinyStar } from "@/components/kit/panel";
@@ -7,12 +8,10 @@ import { cn } from "@/lib/utils";
 export function WelcomePanel({ className }: { className?: string }) {
   const { data } = useUniverse();
   const { you, me } = data.people;
-  const since = new Date(data.settings.anniversary);
-  const days = Math.max(
-    1,
-    Math.round((Date.now() - since.getTime()) / 86400000),
-  );
-  const verse = data.settings.verse.replace(/^“|”$/g, "");
+  const since = new Date(data.settings.anniversary || "not-set");
+  const hasAnniversary = Boolean(data.settings.anniversary) && !Number.isNaN(since.getTime());
+  const days = hasAnniversary ? Math.max(1, Math.round((Date.now() - since.getTime()) / 86400000)) : 0;
+  const verse = data.settings.verse.replace(/^“|”$/g, "").trim();
 
   return (
     <section
@@ -40,18 +39,25 @@ export function WelcomePanel({ className }: { className?: string }) {
         </p>
 
         <div className="mt-1 max-w-[22rem] border-l-2 border-sage/40 pl-3">
-          <p className="font-read text-[0.76rem] italic leading-snug text-ink-soft">
-            “{verse}”
-          </p>
-          <p className="mt-1 text-[0.6rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-            Jeremiah 29:11
-          </p>
+          {verse ? (
+            <p className="font-read text-[0.76rem] italic leading-snug text-ink-soft">“{verse}”</p>
+          ) : (
+            <Link to="/settings" className="block font-read text-[0.72rem] leading-snug text-muted-foreground hover:text-sage">
+              Add the verse or words you want to wake up to — Settings → Our shared words.
+            </Link>
+          )}
         </div>
 
         <div className="mt-1 flex flex-wrap items-center gap-2 text-[0.64rem] font-semibold text-muted-foreground">
-          <span className="inline-flex items-center gap-1 rounded-full bg-sage-soft px-2 py-1 text-sage">
-            <Heart className="h-2.5 w-2.5" aria-hidden /> {days} days of us
-          </span>
+          {hasAnniversary ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-sage-soft px-2 py-1 text-sage">
+              <Heart className="h-2.5 w-2.5" aria-hidden /> {days} days of us
+            </span>
+          ) : (
+            <Link to="/memories" className="inline-flex items-center gap-1 rounded-full bg-sage-soft px-2 py-1 text-sage hover:bg-sage/15">
+              <Heart className="h-2.5 w-2.5" aria-hidden /> Set the day we began
+            </Link>
+          )}
           <span className="hidden items-center gap-1 sm:inline-flex">
             <TinyStar className="text-[hsl(42_70%_60%)]" /> our little corner of the internet
           </span>

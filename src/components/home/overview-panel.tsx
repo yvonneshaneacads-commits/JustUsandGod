@@ -67,7 +67,11 @@ export function OverviewPanel({ className }: { className?: string }) {
       icon: CalendarDays,
       tone: "powder",
       label: "Schedules",
-      value: todayEvents.length ? `${todayEvents.length} events today` : "A clear day",
+      value: todayEvents.length
+        ? `${todayEvents.length} events today`
+        : data.events.length
+          ? "A clear day"
+          : "Add your first plans",
       href: "/planner",
     },
     {
@@ -95,7 +99,7 @@ export function OverviewPanel({ className }: { className?: string }) {
       icon: Smile,
       tone: "butter",
       label: "Mood check-in",
-      value: bothCheckedIn ? "You both checked in" : "Still waiting for one of you",
+      value: bothCheckedIn ? "You both checked in" : "Add today’s check-in",
       href: "/close",
       done: bothCheckedIn,
     },
@@ -103,28 +107,32 @@ export function OverviewPanel({ className }: { className?: string }) {
       icon: Church,
       tone: "peach",
       label: "Prayer requests",
-      value: pendingPrayers ? `${pendingPrayers} need updates` : "All gently up to date",
+      value: pendingPrayers
+        ? `${pendingPrayers} need updates`
+        : data.prayers.length
+          ? "All gently up to date"
+          : "Write your first prayer",
       href: "/faith",
     },
     {
       icon: BookOpen,
       tone: "powder",
       label: "Reading progress",
-      value: plan ? `${sharedDone}/${plan.chapters.length} chapters together` : "Choose a book",
+      value: plan ? `${sharedDone}/${plan.chapters.length} chapters together` : "Start a devotional",
       href: "/reading",
     },
     {
       icon: PiggyBank,
       tone: "sage",
       label: "Shared savings",
-      value: visit ? `${currency(saved)} / ${currency(visit.target)}` : "Start a fund",
+      value: visit ? `${currency(saved)} / ${currency(visit.target)}` : "Create your first fund",
       href: "/money",
     },
     {
       icon: Plane,
       tone: "butter",
       label: "Next milestone",
-      value: trip ? `${trip.to.split(",")[0]} · ${monthsToTarget} months` : "Dream a trip",
+      value: trip ? `${trip.to.split(",")[0]} · ${monthsToTarget} months` : "Plan a visit together",
       href: "/money",
     },
   ];

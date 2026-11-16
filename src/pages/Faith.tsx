@@ -206,6 +206,10 @@ export default function Faith() {
 
       <div className="grid grid-cols-1 gap-3 xl:grid-cols-12">
         <div className="flex flex-col gap-3 xl:col-span-8">
+          <p className="rounded-xl border border-dashed border-border/80 bg-card/60 px-3 py-1.5 text-[0.64rem] leading-snug text-muted-foreground">
+            Add a prayer either of you is carrying, then keep the story: each update is dated underneath, and
+            answered prayers stay as gratitude.
+          </p>
           <div className="flex flex-wrap items-center gap-1.5">
             {FILTERS.map((option) => (
               <button
@@ -370,6 +374,11 @@ export default function Faith() {
               </button>
             }
           >
+            {data.intentions.length === 0 && (
+              <p className="rounded-xl border border-dashed border-border/80 bg-card/60 px-2 py-2 text-[0.62rem] leading-snug text-muted-foreground">
+                No intention set. Pick one small thing to practise together this week — patience, gratitude, rest.
+              </p>
+            )}
             <ul className="flex flex-col gap-2">
               {data.intentions.map((intention) => (
                 <li key={intention.id} className="rounded-xl bg-butter-soft/70 p-2">
@@ -452,6 +461,11 @@ export default function Faith() {
               </button>
             }
           >
+            {data.spiritualReflections.length === 0 && (
+              <p className="rounded-xl border border-dashed border-border/80 bg-card/60 px-2 py-2 text-[0.62rem] leading-snug text-muted-foreground">
+                Nothing written yet. A reflection can be one honest sentence, kept private until you choose to share it.
+              </p>
+            )}
             <ul className="flex flex-col gap-1.5">
               {data.spiritualReflections.map((reflection) => {
                 const mine = reflection.author === "me";

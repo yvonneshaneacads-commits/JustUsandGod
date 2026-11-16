@@ -152,7 +152,7 @@ export function PlannerPreview({ className }: { className?: string }) {
               <div className="mb-1.5 flex items-center gap-1.5">
                 <MascotAvatar name={person.companion} className="h-5 w-5" />
                 <span className="truncate text-[0.66rem] font-bold">
-                  {personId === "you" ? "You" : "Me"} ({person.nickname})
+                  {person.name}
                 </span>
               </div>
               <p className="mb-1.5 truncate rounded-full bg-card/70 px-1.5 py-0.5 text-[0.55rem] font-semibold text-muted-foreground">

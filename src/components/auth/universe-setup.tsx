@@ -44,7 +44,7 @@ function PersonFields({
               nickname: person.nickname === person.name ? event.target.value : person.nickname,
             })
           }
-          placeholder="Onni"
+          placeholder="Yvonne"
         />
       </label>
       {!compact && (
@@ -128,9 +128,9 @@ const makeSeed = (name: string, city: string, timezone: string, companion: Perso
 });
 
 export function UniverseSetup({ email, onCreate, onJoin, onSignOut }: UniverseSetupProps) {
-  const [you, setYou] = useState<PersonSeed>(makeSeed("", "Pasig", "Asia/Manila", "siamese"));
-  const [partner, setPartner] = useState<PersonSeed>(makeSeed("", "Bengaluru", "Asia/Kolkata", "black"));
-  const [joinMe, setJoinMe] = useState<PersonSeed>(makeSeed("", "Bengaluru", "Asia/Kolkata", "black"));
+  const [you, setYou] = useState<PersonSeed>(makeSeed("Yvonne", "Mandaluyong", "Asia/Manila", "orange"));
+  const [partner, setPartner] = useState<PersonSeed>(makeSeed("Navjot", "New Delhi", "Asia/Kolkata", "siamese"));
+  const [joinMe, setJoinMe] = useState<PersonSeed>(makeSeed("", "New Delhi", "Asia/Kolkata", "siamese"));
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState<"create" | "join" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -206,7 +206,7 @@ export function UniverseSetup({ email, onCreate, onJoin, onSignOut }: UniverseSe
 
             <div className="space-y-2.5">
               <div className="rounded-xl border border-border/70 bg-sage-soft/40 p-2.5">
-                <p className="mb-1.5 text-[0.64rem] font-bold uppercase tracking-[0.1em] text-sage">You</p>
+                <p className="mb-1.5 text-[0.64rem] font-bold uppercase tracking-[0.1em] text-sage">This is me</p>
                 <PersonFields person={you} onChange={setYou} />
               </div>
               <div className="rounded-xl border border-border/70 bg-powder-soft/40 p-2.5">
@@ -250,7 +250,7 @@ export function UniverseSetup({ email, onCreate, onJoin, onSignOut }: UniverseSe
             </label>
 
             <div className="rounded-xl border border-border/70 bg-peach-soft/40 p-2.5">
-              <p className="mb-1.5 text-[0.64rem] font-bold uppercase tracking-[0.1em] text-ink-soft">You</p>
+              <p className="mb-1.5 text-[0.64rem] font-bold uppercase tracking-[0.1em] text-ink-soft">This is me</p>
               <PersonFields person={joinMe} onChange={setJoinMe} compact />
             </div>
 

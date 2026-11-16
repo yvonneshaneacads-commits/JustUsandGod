@@ -10,6 +10,7 @@ export interface Notice {
   when: string;
 }
 
+/** Only real things waiting for you — never invented activity. */
 export function buildNotifications(data: UniverseData): Notice[] {
   const notices: Notice[] = [];
   const partner = data.people.me;
@@ -57,6 +58,18 @@ export function buildNotifications(data: UniverseData): Notice[] {
     });
   }
 
+  const latestMood = [...data.moods].sort((a, b) => b.date.localeCompare(a.date))[0];
+  if (latestMood && Date.now() - new Date(latestMood.date).getTime() < 86400000) {
+    notices.push({
+      id: "mood",
+      kind: "mood",
+      title: `${latestMood.person === "me" ? partner.name : you.name} checked in today`,
+      detail: latestMood.mood,
+      href: "/close",
+      when: relativeTime(latestMood.date),
+    });
+  }
+
   const visit = data.goals[0];
   if (visit) {
     const saved = visit.contributions.reduce((sum, c) => sum + c.amount, 0);
@@ -64,22 +77,24 @@ export function buildNotifications(data: UniverseData): Notice[] {
       id: "money",
       kind: "money",
       title: `${visit.title.charAt(0).toUpperCase()}${visit.title.slice(1)} is ${Math.round(
-        (saved / visit.target) * 100,
+        (saved / Math.max(1, visit.target)) * 100,
       )}% there`,
       detail: "One tiny step closer to the life we're dreaming of.",
       href: "/money",
-      when: "2 days ago",
+      when: "recently",
     });
   }
 
-  notices.push({
-    id: "plan",
-    kind: "plan",
-    title: "Sunday check-in is waiting for you",
-    detail: "Our weekly reflection has room for three more notes.",
-    href: "/planner",
-    when: "this week",
-  });
+  if (!notices.length) {
+    notices.push({
+      id: "start",
+      kind: "plan",
+      title: "Your week is a blank page",
+      detail: "Add your busy blocks, then we'll find the time you share.",
+      href: "/planner",
+      when: "now",
+    });
+  }
 
   return notices;
 }

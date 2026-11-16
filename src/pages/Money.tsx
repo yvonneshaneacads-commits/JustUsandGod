@@ -100,6 +100,31 @@ export default function Money() {
     }));
   };
 
+  const addTrip = () => {
+    const draft: Trip = {
+      id: makeId("trip"),
+      name: "Our first trip",
+      from: `${data.people.you.city}, ${data.people.you.country}`,
+      to: `${data.people.me.city}, ${data.people.me.country}`,
+      currency: "PHP",
+      exchangeRateLabel: "Manual rate — edit with your own",
+      days: 7,
+      travelers: 1,
+      airfare: 0,
+      lodging: 0,
+      transport: 0,
+      food: 0,
+      activities: 0,
+      documents: 0,
+      bufferPct: 10,
+      saved: 0,
+      monthly: 0,
+    };
+    mutate((state) => ({ ...state, trips: [...state.trips, draft] }));
+    setActiveTripId(draft.id);
+    toast("Trip estimate started", { description: "Fill in your own numbers — nothing is guessed for you." });
+  };
+
   const addGoal = () => {
     if (!goalDraft || !goalDraft.title.trim()) {
       toast("Name the goal first");
@@ -158,6 +183,9 @@ export default function Money() {
   return (
     <div className="flex flex-col gap-3">
       <PageHeading eyebrow="building wisely, together" title="Money & Future">
+        <Button variant="soft" size="sm" onClick={addTrip}>
+          <Calculator className="h-3.5 w-3.5" /> New trip
+        </Button>
         <Button
           variant="soft"
           size="sm"
@@ -208,7 +236,15 @@ export default function Money() {
           }
         >
           {!trip ? (
-            <EmptyState title="No trip yet" note="Plan the next time you'll be in the same place." />
+            <EmptyState
+              title="No trip estimate yet"
+              note="Start one, then type your own airfare, stay and spending. Nothing here is invented — the totals just add up and tell you what to save each month."
+              action={
+                <Button size="sm" variant="note" className="mt-1" onClick={addTrip}>
+                  <Plus className="h-3 w-3" /> Start a trip estimate
+                </Button>
+              }
+            />
           ) : (
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -371,6 +407,30 @@ export default function Money() {
             subtitle="Progress is calculated from what we actually put in."
             action={<span className="text-[0.6rem]">{data.goals.length} funds</span>}
           >
+            {data.goals.length === 0 && (
+              <div className="rounded-xl border border-dashed border-border/80 bg-card/60 p-3 text-center">
+                <p className="hand text-[1.05rem] leading-tight text-sage">No funds yet</p>
+                <p className="mt-0.5 text-[0.62rem] leading-snug text-muted-foreground">
+                  Create a fund for something you are building together, then record what each of you puts in.
+                </p>
+                <Button
+                  size="sm"
+                  variant="note"
+                  className="mt-1.5"
+                  onClick={() =>
+                    setGoalDraft({
+                      title: "",
+                      subtitle: "",
+                      target: "20000",
+                      targetDate: new Date(Date.now() + 86400000 * 300).toISOString().slice(0, 10),
+                      accent: "sage",
+                    })
+                  }
+                >
+                  <Plus className="h-3 w-3" /> Create a fund
+                </Button>
+              </div>
+            )}
             <ul className="flex flex-col gap-2">
               {data.goals.map((goal) => {
                 const goalSaved = goal.contributions.reduce((sum, c) => sum + c.amount, 0);
@@ -480,6 +540,12 @@ export default function Money() {
             </Button>
           }
         >
+          {!talk && (
+            <p className="mb-2 rounded-xl border border-dashed border-border/80 bg-butter-soft/60 px-3 py-1.5 text-[0.62rem] leading-snug text-ink-soft">
+              No money talk saved yet. Answer the six questions together, add what each of you promised, then press
+              “Save this month” to keep it as your archive.
+            </p>
+          )}
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {AGENDA.map((item) => (
               <div key={item.key}>
@@ -553,6 +619,11 @@ export default function Money() {
 
         <div className="flex flex-col gap-3 xl:col-span-4">
           <Panel title="Archived talks" icon={<Calculator className="h-3.5 w-3.5 text-sage" aria-hidden />}>
+            {data.moneyTalks.length === 0 && (
+              <p className="rounded-lg border border-dashed border-border/80 bg-card/60 px-2 py-1.5 text-[0.6rem] leading-snug text-muted-foreground">
+                Past talks will live here after your first save.
+              </p>
+            )}
             <ul className="flex flex-col gap-1.5">
               {data.moneyTalks.map((item) => (
                 <li key={item.id} className="rounded-lg bg-card/70 px-2 py-1.5">
@@ -665,8 +736,8 @@ export default function Money() {
                   setContributionDraft({ ...contributionDraft, person: value as PersonId })
                 }
                 options={[
-                  { value: "you", label: data.people.you.nickname },
-                  { value: "me", label: data.people.me.nickname },
+                  { value: "you", label: data.people.you.name },
+                  { value: "me", label: data.people.me.name },
                 ]}
               />
               <TextField
@@ -711,8 +782,8 @@ export default function Money() {
                 value={actionDraft.person}
                 onChange={(value) => setActionDraft({ ...actionDraft, person: value as PersonId })}
                 options={[
-                  { value: "you", label: data.people.you.nickname },
-                  { value: "me", label: data.people.me.nickname },
+                  { value: "you", label: data.people.you.name },
+                  { value: "me", label: data.people.me.name },
                 ]}
               />
               <TextField

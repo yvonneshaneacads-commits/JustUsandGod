@@ -17,7 +17,7 @@ function PersonTime({ personId }: { personId: PersonId }) {
       <div className="flex items-center gap-1.5">
         <MascotAvatar name={person.companion} className="h-5 w-5" />
         <span className="truncate text-[0.68rem] font-bold text-ink">
-          {personId === "you" ? "You" : "Me"} ({person.nickname})
+          {person.name}
         </span>
       </div>
       <div className="flex items-start gap-1 text-[0.66rem] font-semibold text-muted-foreground">

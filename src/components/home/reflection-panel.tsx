@@ -35,6 +35,11 @@ export function ReflectionPanel({ className }: { className?: string }) {
       className={className}
       bodyClassName="flex flex-col gap-2 p-3"
     >
+      {!reflection && (
+        <p className="rounded-xl border border-dashed border-border/80 bg-butter-soft/60 px-2.5 py-1.5 text-[0.62rem] leading-snug text-ink-soft">
+          Nothing written yet. During a Sunday check-in, add three things you loved and three you&apos;d like to grow.
+        </p>
+      )}
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-2">
         {columns.map((column) => {
           const Icon = column.icon;

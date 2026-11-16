@@ -166,7 +166,7 @@ export default function StayingClose() {
           return (
             <Panel
               key={personId}
-              title={`${isMine ? "You" : "Me"} (${person.nickname})`}
+              title={person.name}
               icon={<MessageCircleHeart className="h-3.5 w-3.5 text-sage" aria-hidden />}
               action={
                 mood?.date.slice(0, 10) === today ? (
@@ -203,7 +203,7 @@ export default function StayingClose() {
                   ) : (
                     <EmptyState
                       title="No check-in yet"
-                      note="A mood is an invitation, never an obligation."
+                      note="Tap below to say how today feels — one small honest sentence is enough."
                     />
                   )}
                 </div>
