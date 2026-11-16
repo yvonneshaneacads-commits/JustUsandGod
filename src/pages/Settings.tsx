@@ -23,10 +23,10 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 
-const COMPANIONS: { value: "siamese" | "orange" | "black"; label: string }[] = [
-  { value: "siamese", label: "Siamese cat — calm & loving" },
-  { value: "orange", label: "Orange cat — playful & warm" },
-  { value: "black", label: "Black cat — cosy & mischievous" },
+const COMPANION_OPTIONS: { value: "siamese" | "orange" | "black"; label: string }[] = [
+  { value: "siamese", label: "Mochi — the calm Siamese" },
+  { value: "orange", label: "Kyo — the playful orange cat" },
+  { value: "black", label: "Yuki — the cosy black cat" },
 ];
 
 const WIDGET_LABELS: Record<string, string> = {
@@ -128,7 +128,7 @@ export default function Settings() {
                       onChange={(value) =>
                         patchPerson(personId, { companion: value as typeof person.companion })
                       }
-                      options={COMPANIONS}
+                      options={COMPANION_OPTIONS}
                       className="col-span-2"
                     />
                     <Field label="Open from">

@@ -39,7 +39,7 @@ export function NotificationsPanel({ className }: { className?: string }) {
     <Panel
       title="Notifications"
       icon={<Bell className="h-3.5 w-3.5 text-sage" aria-hidden />}
-      action={<span className="text-[0.64rem]">delivered by parakeet</span>}
+      action={<span className="text-[0.64rem]">delivered by Mello</span>}
       className={className}
       bodyClassName="p-2.5"
     >

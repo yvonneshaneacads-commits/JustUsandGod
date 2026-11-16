@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import { formatClock, formatDateIn, formatWeekday, isDaytime } from "@/lib/time";
 import { useNow } from "@/store/universe";
 import { tintChip, type Tint } from "./panel";
+import { COMPANIONS } from "@/lib/companions";
 import { Moon, Sun } from "lucide-react";
 
 export const MASCOTS_URL =
@@ -33,7 +34,7 @@ export function MascotAvatar({
   return (
     <span
       role={decorative ? "presentation" : "img"}
-      aria-label={decorative ? undefined : `${name} companion`}
+      aria-label={decorative ? undefined : `${COMPANIONS[name].name} the ${COMPANIONS[name].species}`}
       className={cn(
         "inline-block shrink-0 overflow-hidden rounded-full border-2 border-card bg-butter-soft shadow-sm",
         className,
@@ -52,7 +53,7 @@ export function CompanionGroup({ className }: { className?: string }) {
   return (
     <img
       src={MASCOTS_URL}
-      alt="A Siamese cat, orange cat, black cat, blue parakeet and a betta fish in a glass bowl"
+      alt="Mochi the Siamese cat, Kyo the orange cat, Yuki the black cat, Mello the parakeet and Nera the betta fish"
       crossOrigin="anonymous"
       loading="lazy"
       className={cn("h-full w-full object-cover", className)}
