@@ -1,1 +1,4 @@
 project_id = "sunny-lotus-32c768c2"
+
+[functions.google-calendar-sync-76b8d4cea638]
+verify_jwt = true

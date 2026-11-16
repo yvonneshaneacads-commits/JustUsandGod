@@ -49,6 +49,11 @@ export interface CalEvent {
   notes?: string;
   recurrence: "none" | "weekly" | "biweekly" | "monthly";
   ritual?: boolean;
+  /** Google Calendar mirroring */
+  source?: "local" | "google";
+  googleEventId?: string;
+  syncToGoogle?: boolean;
+  location?: string;
 }
 
 export interface Ritual {
@@ -262,6 +267,9 @@ export interface SettingsData {
   anniversary: string;
   verse: string;
   siteNote: string;
+  googleOwner: PersonId;
+  googleWrite: boolean;
+  googleSyncedAt?: string;
   notifications: { checkIns: boolean; prayers: boolean; reading: boolean; money: boolean };
 }
 

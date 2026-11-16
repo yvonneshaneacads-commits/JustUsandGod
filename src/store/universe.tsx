@@ -27,6 +27,7 @@ interface UniverseContextValue {
   viewerSlot: PersonId;
   partnerJoined: boolean;
   joinCode: string;
+  spaceId: string;
   email: string;
   syncState: SyncState;
   signOut: () => Promise<void>;
@@ -403,11 +404,12 @@ export function UniverseProvider({ children }: { children: ReactNode }) {
       viewerSlot,
       partnerJoined,
       joinCode,
+      spaceId: spaceId ?? "",
       email: session?.user?.email ?? "",
       syncState,
       signOut,
     };
-  }, [data, mutate, reset, viewerSlot, partnerJoined, joinCode, session?.user?.email, syncState, signOut]);
+  }, [data, mutate, reset, viewerSlot, partnerJoined, joinCode, spaceId, session?.user?.email, syncState, signOut]);
 
   if (stage === "boot") return <Splash note="opening our little universe…" />;
 

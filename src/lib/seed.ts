@@ -12,22 +12,22 @@ function uid(prefix: string, index: number) {
 }
 
 const events: CalEvent[] = [
-  { id: "e1", person: "you", title: "Class", day: 0, start: "08:00", end: "11:00", status: "busy", category: "School", recurrence: "weekly" },
-  { id: "e2", person: "you", title: "Study", day: 0, start: "13:00", end: "14:00", status: "busy", category: "Study", recurrence: "weekly" },
-  { id: "e3", person: "you", title: "Gym", day: 0, start: "17:00", end: "18:00", status: "flexible", category: "Personal", recurrence: "weekly" },
-  { id: "e4", person: "me", title: "Work", day: 0, start: "09:00", end: "13:00", status: "busy", category: "Work", recurrence: "weekly" },
-  { id: "e5", person: "me", title: "Lunch", day: 0, start: "13:00", end: "14:00", status: "flexible", category: "Rest", recurrence: "weekly" },
-  { id: "e6", person: "me", title: "Study", day: 0, start: "14:00", end: "17:00", status: "busy", category: "Study", recurrence: "weekly" },
-  { id: "e7", person: "you", title: "Family time", day: 1, start: "17:30", end: "18:30", status: "busy", category: "Family", recurrence: "weekly" },
-  { id: "e8", person: "me", title: "Work", day: 1, start: "09:00", end: "13:00", status: "busy", category: "Work", recurrence: "weekly" },
-  { id: "e9", person: "you", title: "Class", day: 2, start: "08:00", end: "11:00", status: "busy", category: "School", recurrence: "weekly" },
-  { id: "e10", person: "me", title: "Church", day: 2, start: "18:00", end: "19:30", status: "busy", category: "Faith", recurrence: "weekly" },
-  { id: "e11", person: "you", title: "Date night", day: 5, start: "19:00", end: "21:00", status: "busy", category: "Us", recurrence: "weekly", ritual: true },
-  { id: "e12", person: "me", title: "Date night", day: 5, start: "16:30", end: "18:30", status: "busy", category: "Us", recurrence: "weekly", ritual: true },
-  { id: "e13", person: "you", title: "Goodnight call", day: 6, start: "22:30", end: "23:00", status: "busy", category: "Us", recurrence: "weekly", ritual: true },
-  { id: "e14", person: "me", title: "Goodnight call", day: 6, start: "20:00", end: "20:30", status: "busy", category: "Us", recurrence: "weekly", ritual: true },
-  { id: "e15", person: "you", title: "Sunday check-in", day: 6, start: "20:00", end: "21:00", status: "busy", category: "Us", recurrence: "weekly", ritual: true },
-  { id: "e16", person: "me", title: "Sunday check-in", day: 6, start: "17:30", end: "18:30", status: "busy", category: "Us", recurrence: "weekly", ritual: true },
+  { id: "e1", person: "you", title: "Class", day: 0, start: "08:00", end: "11:00", status: "busy", category: "School", recurrence: "weekly", syncToGoogle: false },
+  { id: "e2", person: "you", title: "Study", day: 0, start: "13:00", end: "14:00", status: "busy", category: "Study", recurrence: "weekly", syncToGoogle: false },
+  { id: "e3", person: "you", title: "Gym", day: 0, start: "17:00", end: "18:00", status: "flexible", category: "Personal", recurrence: "weekly", syncToGoogle: false },
+  { id: "e4", person: "me", title: "Work", day: 0, start: "09:00", end: "13:00", status: "busy", category: "Work", recurrence: "weekly", syncToGoogle: false },
+  { id: "e5", person: "me", title: "Lunch", day: 0, start: "13:00", end: "14:00", status: "flexible", category: "Rest", recurrence: "weekly", syncToGoogle: false },
+  { id: "e6", person: "me", title: "Study", day: 0, start: "14:00", end: "17:00", status: "busy", category: "Study", recurrence: "weekly", syncToGoogle: false },
+  { id: "e7", person: "you", title: "Family time", day: 1, start: "17:30", end: "18:30", status: "busy", category: "Family", recurrence: "weekly", syncToGoogle: false },
+  { id: "e8", person: "me", title: "Work", day: 1, start: "09:00", end: "13:00", status: "busy", category: "Work", recurrence: "weekly", syncToGoogle: false },
+  { id: "e9", person: "you", title: "Class", day: 2, start: "08:00", end: "11:00", status: "busy", category: "School", recurrence: "weekly", syncToGoogle: false },
+  { id: "e10", person: "me", title: "Church", day: 2, start: "18:00", end: "19:30", status: "busy", category: "Faith", recurrence: "weekly", syncToGoogle: false },
+  { id: "e11", person: "you", title: "Date night", day: 5, start: "19:00", end: "21:00", status: "busy", category: "Us", recurrence: "weekly", ritual: true, syncToGoogle: false },
+  { id: "e12", person: "me", title: "Date night", day: 5, start: "16:30", end: "18:30", status: "busy", category: "Us", recurrence: "weekly", ritual: true, syncToGoogle: false },
+  { id: "e13", person: "you", title: "Goodnight call", day: 6, start: "22:30", end: "23:00", status: "busy", category: "Us", recurrence: "weekly", ritual: true, syncToGoogle: false },
+  { id: "e14", person: "me", title: "Goodnight call", day: 6, start: "20:00", end: "20:30", status: "busy", category: "Us", recurrence: "weekly", ritual: true, syncToGoogle: false },
+  { id: "e15", person: "you", title: "Sunday check-in", day: 6, start: "20:00", end: "21:00", status: "busy", category: "Us", recurrence: "weekly", ritual: true, syncToGoogle: false },
+  { id: "e16", person: "me", title: "Sunday check-in", day: 6, start: "17:30", end: "18:30", status: "busy", category: "Us", recurrence: "weekly", ritual: true, syncToGoogle: false },
 ];
 
 export const seedData: UniverseData = {
@@ -72,6 +72,8 @@ export const seedData: UniverseData = {
       reflection: true,
     },
     anniversary: "2023-06-24",
+    googleOwner: "you",
+    googleWrite: true,
     verse:
       "“For I know the plans I have for you,” declares the Lord, “plans to give you hope and a future.”",
     siteNote: "It's a beautiful day to build our forever.",

@@ -1,11 +1,15 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AlarmClock,
+  CalendarCheck2,
   CalendarDays,
   Clock3,
+  CloudOff,
   Heart,
   Pencil,
   Plus,
+  Loader2,
+  RefreshCw,
   Repeat,
   Sparkles,
   Sun,
@@ -20,12 +24,23 @@ import {
   formatDuration,
   formatHHmm,
   hhmmInZone,
+  relativeTime,
   weekdayIndexInZone,
   weekDates,
   weekLabel,
   zoneDifference,
 } from "@/lib/time";
 import { conflictsFor, eventInterval, overlapWindows, type OverlapWindow } from "@/lib/planner";
+import {
+  checkCalendar,
+  eventToPayload,
+  googleToEvent,
+  patchCalendarEvent,
+  pullCalendar,
+  pushCalendarEvent,
+  removeCalendarEvent,
+  weekWindow,
+} from "@/lib/google";
 import { PageHeading, LiveClock } from "@/components/kit/bits";
 import { Panel, StickyNote } from "@/components/kit/panel";
 import { EmptyState, SectionCard, SelectField, TextField, TextareaField } from "@/components/kit/controls";
@@ -64,13 +79,17 @@ const emptyDraft = (person: PersonId, day: number): EventDraft => ({
 });
 
 export default function Planner() {
-  const { data, mutate } = useUniverse();
+  const { data, mutate, spaceId } = useUniverse();
   const now = useNow(30000);
   const dates = weekDates();
   const todayIndex = (new Date().getDay() + 6) % 7;
   const [selectedDay, setSelectedDay] = useState(todayIndex);
   const [displayPerson, setDisplayPerson] = useState<PersonId>("you");
   const [editing, setEditing] = useState<EventDraft | null>(null);
+  const [googleState, setGoogleState] = useState<"unknown" | "checking" | "connected" | "error">("unknown");
+  const [googleBusy, setGoogleBusy] = useState<"pull" | "push" | null>(null);
+  const [googleMessage, setGoogleMessage] = useState<string | null>(null);
+  const [allDayGoogle, setAllDayGoogle] = useState(0);
   const [ritualDraft, setRitualDraft] = useState<Ritual | null>(null);
   const [reflectionDraft, setReflectionDraft] = useState<{
     list: "love" | "improve";
@@ -89,7 +108,113 @@ export default function Planner() {
     [data.people, data.events, dates],
   );
 
-  const saveEvent = () => {
+  useEffect(() => {
+    let active = true;
+    setGoogleState("checking");
+    checkCalendar(spaceId).then((result) => {
+      if (!active) return;
+      if ("error" in result) {
+        setGoogleState("error");
+        setGoogleMessage(result.error);
+        return;
+      }
+      setGoogleState("connected");
+      setGoogleMessage(null);
+    });
+    return () => {
+      active = false;
+    };
+  }, [spaceId]);
+
+  const googleOwner = data.settings.googleOwner;
+  const pendingGoogle = data.events.filter(
+    (event) =>
+      event.source !== "google" &&
+      !event.googleEventId &&
+      event.syncToGoogle !== false &&
+      event.person === googleOwner,
+  ).length;
+
+  const pullGoogle = async () => {
+    if (googleBusy) return;
+    setGoogleBusy("pull");
+    const timezone = data.people[googleOwner].timezone;
+    const bounds = weekWindow(dates, timezone);
+    const result = await pullCalendar(spaceId, bounds.timeMin, bounds.timeMax);
+    setGoogleBusy(null);
+    if ("error" in result) {
+      setGoogleState("error");
+      setGoogleMessage(result.error);
+      toast("Google Calendar didn't answer", { description: result.error });
+      return;
+    }
+    const items = result.data.items ?? [];
+    const mapped = items
+      .map((item) => googleToEvent(item, googleOwner, timezone, { start: bounds.start, end: bounds.end }))
+      .filter((event): event is CalEvent => Boolean(event));
+    const allDay = items.filter((item) => item.allDay).length;
+    setAllDayGoogle(allDay);
+    setGoogleState("connected");
+    setGoogleMessage(null);
+    mutate((draft) => ({
+      ...draft,
+      events: [...draft.events.filter((event) => event.source !== "google"), ...mapped],
+      settings: { ...draft.settings, googleSyncedAt: new Date().toISOString() },
+    }));
+    toast(`${mapped.length} Google event${mapped.length === 1 ? "" : "s"} in the planner`, {
+      description: allDay
+        ? `${allDay} all-day event${allDay === 1 ? "" : "s"} stay only in Google.`
+        : "Only the weeks you pull are mirrored here.",
+    });
+  };
+
+  const pushGoogle = async () => {
+    if (googleBusy) return;
+    const pending = data.events.filter(
+      (event) =>
+        event.source !== "google" &&
+        !event.googleEventId &&
+        event.syncToGoogle !== false &&
+        event.person === googleOwner,
+    );
+    if (!pending.length) {
+      toast("Nothing left to send", { description: "Every planned event for this calendar is already in Google." });
+      return;
+    }
+    setGoogleBusy("push");
+    const created: { id: string; googleEventId: string }[] = [];
+    let failed = 0;
+    for (const event of pending.slice(0, 10)) {
+      const payload = eventToPayload(event, dates, data.people[event.person].timezone);
+      const result = await pushCalendarEvent(spaceId, payload);
+      if ("error" in result) {
+        failed += 1;
+        continue;
+      }
+      const newId = (result.data as { googleEventId?: string }).googleEventId;
+      if (newId) created.push({ id: event.id, googleEventId: newId });
+    }
+    setGoogleBusy(null);
+    if (created.length) {
+      mutate((draft) => ({
+        ...draft,
+        events: draft.events.map((event) => {
+          const hit = created.find((entry) => entry.id === event.id);
+          return hit ? { ...event, googleEventId: hit.googleEventId } : event;
+        }),
+        settings: { ...draft.settings, googleSyncedAt: new Date().toISOString() },
+      }));
+    }
+    if (failed) {
+      toast(`${created.length} sent, ${failed} still waiting`, {
+        description: "The failed ones stay in the planner — try again whenever you like.",
+      });
+    } else {
+      toast(`${created.length} event${created.length === 1 ? "" : "s"} added to Google Calendar`);
+    }
+  };
+
+  const saveEvent = async () => {
     if (!editing) return;
     if (!editing.title.trim()) {
       toast("Give the event a name first");
@@ -100,24 +225,58 @@ export default function Planner() {
         description: "We'll save it as an overnight event so it doesn't vanish.",
       });
     }
-    mutate((draft) => {
-      const { id, ...rest } = editing;
-      return {
-        ...draft,
-        events: id
-          ? draft.events.map((event) => (event.id === id ? { ...rest, id } : event))
-          : [...draft.events, { ...rest, id: makeId("ev") }],
-      };
-    });
+    const savedId = editing.id ?? makeId("ev");
+    const saved: CalEvent = {
+      ...editing,
+      id: savedId,
+      syncToGoogle: editing.syncToGoogle ?? data.settings.googleWrite,
+    };
+    mutate((draft) => ({
+      ...draft,
+      events: draft.events.some((event) => event.id === savedId)
+        ? draft.events.map((event) => (event.id === savedId ? saved : event))
+        : [...draft.events, saved],
+    }));
     toast(editing.id ? "Event updated" : "Event added to the week");
     setEditing(null);
+
+    if (googleState === "connected" && saved.source !== "google" && saved.syncToGoogle) {
+      const payload = eventToPayload(saved, dates, data.people[saved.person].timezone);
+      const result = saved.googleEventId
+        ? await patchCalendarEvent(spaceId, saved.googleEventId, payload)
+        : await pushCalendarEvent(spaceId, payload);
+      if ("error" in result) {
+        toast("Saved here, but Google didn't take it", { description: result.error });
+      } else if (!saved.googleEventId) {
+        const newId = (result.data as { googleEventId?: string }).googleEventId;
+        if (newId) {
+          mutate((draft) => ({
+            ...draft,
+            events: draft.events.map((event) =>
+              event.id === savedId ? { ...event, googleEventId: newId } : event,
+            ),
+            settings: { ...draft.settings, googleSyncedAt: new Date().toISOString() },
+          }));
+        }
+      }
+    }
   };
 
   const removeEvent = (id: string) => {
-    if (!window.confirm("Remove this event from the week?")) return;
+    const target = data.events.find((event) => event.id === id);
+    if (!window.confirm(target?.googleEventId ? "Remove this event here and in Google Calendar?" : "Remove this event from the week?")) {
+      return;
+    }
     mutate((draft) => ({ ...draft, events: draft.events.filter((event) => event.id !== id) }));
     setEditing(null);
     toast("Event removed");
+    if (target?.googleEventId) {
+      void removeCalendarEvent(spaceId, target.googleEventId).then((result) => {
+        if ("error" in result) {
+          toast("Removed here, but Google kept it", { description: result.error });
+        }
+      });
+    }
   };
 
   const saveRitual = () => {
@@ -352,7 +511,15 @@ export default function Planner() {
                           <li key={event.id}>
                             <button
                               type="button"
-                              onClick={() => setEditing({ ...event })}
+                              onClick={() => {
+                                if (event.source === "google") {
+                                  toast("This one lives in Google Calendar", {
+                                    description: "Edit it in Google, then pull the week again.",
+                                  });
+                                  return;
+                                }
+                                setEditing({ ...event });
+                              }}
                               className={cn(
                                 "w-full rounded-xl border border-border/70 bg-card/90 px-2.5 py-1.5 text-left shadow-sm transition hover:-translate-y-px hover:shadow-note",
                                 event.status === "flexible" && "border-dashed",
@@ -389,6 +556,11 @@ export default function Planner() {
                                 {event.ritual && (
                                   <span className="inline-flex items-center gap-0.5 text-coral">
                                     <Heart className="h-2.5 w-2.5" aria-hidden /> ritual
+                                  </span>
+                                )}
+                                {event.source === "google" && (
+                                  <span className="inline-flex items-center gap-0.5 rounded-full bg-powder px-1.5 py-0.5 text-ink">
+                                    <CalendarCheck2 className="h-2.5 w-2.5" aria-hidden /> google
                                   </span>
                                 )}
                                 {conflict && (
@@ -574,6 +746,123 @@ export default function Planner() {
         </div>
 
         <div className="flex flex-col gap-3 xl:col-span-4">
+          <Panel
+            title="Google Calendar"
+            icon={<CalendarCheck2 className="h-3.5 w-3.5 text-sage" aria-hidden />}
+            action={
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1",
+                  googleState === "connected" ? "text-sage" : "text-muted-foreground",
+                )}
+              >
+                <span
+                  className={cn(
+                    "h-1.5 w-1.5 rounded-full",
+                    googleState === "connected"
+                      ? "bg-sage"
+                      : googleState === "error"
+                        ? "bg-coral"
+                        : "bg-muted-foreground/50",
+                  )}
+                />
+                {googleState === "connected"
+                  ? "connected"
+                  : googleState === "checking"
+                    ? "checking…"
+                    : googleState === "error"
+                      ? "needs attention"
+                      : "not checked"}
+              </span>
+            }
+          >
+            <div className="space-y-2">
+              {googleState === "error" ? (
+                <p className="flex items-start gap-1.5 rounded-lg bg-destructive/10 px-2 py-1.5 text-[0.6rem] leading-snug text-destructive">
+                  <CloudOff className="mt-0.5 h-3 w-3 shrink-0" aria-hidden />
+                  {googleMessage ?? "We could not reach Google Calendar just now."}
+                </p>
+              ) : (
+                <p className="text-[0.62rem] leading-snug text-muted-foreground">
+                  Pull this week's Google events into the lanes, and send our plans back the other way.
+                </p>
+              )}
+
+              <SelectField
+                label="Whose Google calendar?"
+                value={googleOwner}
+                onChange={(value) =>
+                  mutate((draft) => ({
+                    ...draft,
+                    settings: { ...draft.settings, googleOwner: value as PersonId },
+                  }))
+                }
+                options={[
+                  { value: "you", label: `${data.people.you.nickname} (you)` },
+                  { value: "me", label: data.people.me.nickname },
+                ]}
+              />
+
+              <label className="flex items-center justify-between gap-2 rounded-xl border border-border/70 bg-card/70 px-2.5 py-1.5">
+                <span className="text-[0.64rem] font-semibold">New events go to Google too</span>
+                <Switch
+                  checked={data.settings.googleWrite}
+                  onCheckedChange={(checked) =>
+                    mutate((draft) => ({
+                      ...draft,
+                      settings: { ...draft.settings, googleWrite: checked },
+                    }))
+                  }
+                  aria-label="Send new events to Google Calendar by default"
+                />
+              </label>
+
+              <div className="flex gap-1.5">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => void pullGoogle()}
+                  disabled={googleBusy !== null || googleState === "checking"}
+                >
+                  {googleBusy === "pull" ? (
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                  ) : (
+                    <RefreshCw className="h-3 w-3" />
+                  )}
+                  Pull week
+                </Button>
+                <Button
+                  size="sm"
+                  variant="soft"
+                  className="flex-1"
+                  onClick={() => void pushGoogle()}
+                  disabled={googleBusy !== null || pendingGoogle === 0}
+                >
+                  {googleBusy === "push" ? (
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                  ) : (
+                    <CalendarCheck2 className="h-3 w-3" />
+                  )}
+                  Send {pendingGoogle > 0 ? pendingGoogle : ""}
+                </Button>
+              </div>
+
+              {allDayGoogle > 0 && (
+                <p className="text-[0.55rem] leading-snug text-muted-foreground">
+                  {allDayGoogle} all-day Google event{allDayGoogle === 1 ? "" : "s"} stay in Google only — they have no
+                  clock time to place in a lane.
+                </p>
+              )}
+              <p className="text-[0.55rem] leading-snug text-muted-foreground">
+                {data.settings.googleSyncedAt
+                  ? `Last synced ${relativeTime(data.settings.googleSyncedAt)}.`
+                  : "Not synced yet."}{" "}
+                Pulled events are read-only here; edit them in Google, then pull again.
+              </p>
+            </div>
+          </Panel>
+
           <Panel title="Where we are, right now" icon={<Sun className="h-3.5 w-3.5 text-sage" aria-hidden />}>
             <div className="flex flex-col gap-2">
               {(["you", "me"] as PersonId[]).map((personId) => {
@@ -797,6 +1086,19 @@ export default function Planner() {
                   { value: "monthly", label: "Monthly" },
                 ]}
               />
+              {googleState === "connected" && editing?.source !== "google" && (
+                <label className="flex items-center justify-between gap-2 rounded-xl border border-border/70 bg-muted/40 px-2.5 py-2 sm:col-span-2">
+                  <span className="flex items-center gap-1.5 text-[0.7rem] font-semibold">
+                    <CalendarCheck2 className="h-3.5 w-3.5 text-sage" aria-hidden />
+                    Also keep this in Google Calendar
+                  </span>
+                  <Switch
+                    checked={editing ? (editing.syncToGoogle ?? data.settings.googleWrite) : false}
+                    onCheckedChange={(checked) => setEditing(editing ? { ...editing, syncToGoogle: checked } : editing)}
+                    aria-label="Also keep this event in Google Calendar"
+                  />
+                </label>
+              )}
               <TextareaField
                 label="Notes for each other (optional)"
                 value={editing.notes ?? ""}
