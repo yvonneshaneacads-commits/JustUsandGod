@@ -232,6 +232,15 @@ export interface Memory {
   palette: "peach" | "powder" | "butter" | "sage" | "lilac";
 }
 
+export interface Keepsake {
+  id: string;
+  title: string;
+  path: string;
+  note: string;
+  date: string;
+  author: PersonId;
+}
+
 export interface OpenWhenLetter {
   id: string;
   occasion: string;
@@ -291,6 +300,7 @@ export interface UniverseData {
   dreams: Dream[];
   lifeNote: string;
   memories: Memory[];
+  keepsakes: Keepsake[];
   openWhen: OpenWhenLetter[];
   reflections: WeeklyReflection[];
 }

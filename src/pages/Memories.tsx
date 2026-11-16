@@ -1,16 +1,18 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   CalendarHeart,
   Camera,
   Heart,
+  ImagePlus,
+  Loader2,
   Lock,
   Mail,
   MailOpen,
   Pencil,
   Plus,
   Search,
-  Sparkles,
   Stamp,
+  Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { makeId, useUniverse } from "@/store/universe";
@@ -28,7 +30,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import type { Memory, OpenWhenLetter, PersonId } from "@/lib/types";
+import {
+  deleteKeepsakeFile,
+  keepsakeError,
+  signedKeepsakeUrls,
+  uploadKeepsake,
+} from "@/lib/keepsakes";
+import type { Keepsake, Memory, OpenWhenLetter, PersonId } from "@/lib/types";
 
 const KINDS: Memory["kind"][] = ["letter", "photo", "moment", "milestone", "date"];
 
@@ -51,13 +59,99 @@ const OCCASIONS = [
 ];
 
 export default function Memories() {
-  const { data, mutate } = useUniverse();
+  const { data, mutate, spaceId } = useUniverse();
   const [filter, setFilter] = useState<"all" | Memory["kind"]>("all");
   const [query, setQuery] = useState("");
   const [memoryDraft, setMemoryDraft] = useState<Memory | null>(null);
   const [letterDraft, setLetterDraft] = useState<OpenWhenLetter | null>(null);
   const [openLetter, setOpenLetter] = useState<OpenWhenLetter | null>(null);
   const [editingAnniversary, setEditingAnniversary] = useState(false);
+  const [keepsakeUrls, setKeepsakeUrls] = useState<Record<string, string>>({});
+  const [uploadingKeepsake, setUploadingKeepsake] = useState(false);
+  const [viewingKeepsake, setViewingKeepsake] = useState<Keepsake | null>(null);
+  const [keepsakeDraft, setKeepsakeDraft] = useState({ title: "", note: "" });
+  const keepsakeInput = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const paths = data.keepsakes.map((keepsake) => keepsake.path);
+    if (!paths.length) {
+      setKeepsakeUrls({});
+      return;
+    }
+    let active = true;
+    signedKeepsakeUrls(paths).then((map) => {
+      if (active) setKeepsakeUrls(map);
+    });
+    return () => {
+      active = false;
+    };
+  }, [data.keepsakes]);
+
+  const addKeepsakes = async (files: FileList | null) => {
+    if (!files?.length || uploadingKeepsake) return;
+    setUploadingKeepsake(true);
+    const added: Keepsake[] = [];
+    for (const file of Array.from(files).slice(0, 6)) {
+      const problem = keepsakeError(file);
+      if (problem) {
+        toast(problem);
+        continue;
+      }
+      try {
+        const path = await uploadKeepsake(spaceId, file);
+        added.push({
+          id: makeId("keep"),
+          title: file.name.replace(/\.[^.]+$/, "").slice(0, 60) || "A little keepsake",
+          path,
+          note: "",
+          date: new Date().toISOString().slice(0, 10),
+          author: "you",
+        });
+      } catch (error) {
+        toast("That photo didn't upload", {
+          description: error instanceof Error ? error.message : "Try a smaller file?",
+        });
+      }
+    }
+    setUploadingKeepsake(false);
+    if (keepsakeInput.current) keepsakeInput.current.value = "";
+    if (!added.length) return;
+    mutate((state) => ({ ...state, keepsakes: [...added, ...state.keepsakes] }));
+    toast(`${added.length} keepsake${added.length === 1 ? "" : "s"} tucked away safely`, {
+      description: "Only the two of you can open them.",
+    });
+  };
+
+  const openKeepsake = (keepsake: Keepsake) => {
+    setViewingKeepsake(keepsake);
+    setKeepsakeDraft({ title: keepsake.title, note: keepsake.note });
+  };
+
+  const saveKeepsakeDraft = () => {
+    if (!viewingKeepsake) return;
+    mutate((state) => ({
+      ...state,
+      keepsakes: state.keepsakes.map((keepsake) =>
+        keepsake.id === viewingKeepsake.id
+          ? { ...keepsake, title: keepsakeDraft.title, note: keepsakeDraft.note }
+          : keepsake,
+      ),
+    }));
+    setViewingKeepsake(null);
+    toast("Keepsake updated");
+  };
+
+  const removeKeepsake = async () => {
+    if (!viewingKeepsake) return;
+    if (!window.confirm("Remove this keepsake? The photo is deleted for both of you.")) return;
+    await deleteKeepsakeFile(viewingKeepsake.path);
+    mutate((state) => ({
+      ...state,
+      keepsakes: state.keepsakes.filter((keepsake) => keepsake.id !== viewingKeepsake.id),
+    }));
+    setViewingKeepsake(null);
+    toast("Keepsake removed");
+  };
 
   const today = new Date().toISOString().slice(0, 10);
 
@@ -355,20 +449,90 @@ export default function Memories() {
             a new memory has found its home.
           </StickyNote>
 
-          <Panel title="Stamps & keepsakes" icon={<Stamp className="h-3.5 w-3.5 text-sage" aria-hidden />}>
-            <p className="text-[0.66rem] leading-snug text-muted-foreground">
-              Photos and scans can be attached once secure storage is connected — until then, write it down so the
-              feeling is never lost.
+          <Panel
+            title="Stamps & keepsakes"
+            icon={<Stamp className="h-3.5 w-3.5 text-sage" aria-hidden />}
+            action={<span>{data.keepsakes.length ? `${data.keepsakes.length} kept` : "nothing yet"}</span>}
+          >
+            <input
+              ref={keepsakeInput}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              multiple
+              className="sr-only"
+              onChange={(event) => void addKeepsakes(event.target.files)}
+            />
+
+            {data.keepsakes.length === 0 ? (
+              <button
+                type="button"
+                onClick={() => keepsakeInput.current?.click()}
+                className="flex w-full flex-col items-center gap-1.5 rounded-2xl border border-dashed border-border/80 bg-card/60 px-3 py-5 text-center transition hover:bg-card"
+              >
+                {uploadingKeepsake ? (
+                  <Loader2 className="h-5 w-5 animate-spin text-sage" aria-hidden />
+                ) : (
+                  <ImagePlus className="h-5 w-5 text-sage" aria-hidden />
+                )}
+                <span className="hand text-[1.1rem] leading-tight text-ink/80">Keep a little something</span>
+                <span className="text-[0.66rem] leading-snug text-muted-foreground">
+                  A parcel, a screenshot of a call, a ticket stub — JPG, PNG, WEBP or GIF up to 10 MB.
+                </span>
+              </button>
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                {data.keepsakes.map((keepsake) => (
+                  <button
+                    key={keepsake.id}
+                    type="button"
+                    onClick={() => openKeepsake(keepsake)}
+                    className="group overflow-hidden rounded-2xl border border-border/70 bg-card text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-note"
+                  >
+                    <span className="relative block aspect-square overflow-hidden bg-muted">
+                      {keepsakeUrls[keepsake.path] ? (
+                        <img
+                          src={keepsakeUrls[keepsake.path]}
+                          alt={keepsake.title}
+                          loading="lazy"
+                          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                        />
+                      ) : (
+                        <span className="grid h-full w-full place-items-center text-sage/50">
+                          <Camera className="h-5 w-5" aria-hidden />
+                        </span>
+                      )}
+                    </span>
+                    <span className="block px-2 py-1.5">
+                      <span className="block truncate text-[0.68rem] font-bold leading-tight">
+                        {keepsake.title}
+                      </span>
+                      <span className="block text-[0.56rem] text-muted-foreground">
+                        {formatDateIn(new Date(keepsake.date), "UTC")}
+                      </span>
+                    </span>
+                  </button>
+                ))}
+
+                <button
+                  type="button"
+                  onClick={() => keepsakeInput.current?.click()}
+                  className="flex aspect-square flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-border/80 bg-card/50 text-muted-foreground transition hover:bg-card hover:text-sage"
+                >
+                  {uploadingKeepsake ? (
+                    <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
+                  ) : (
+                    <Plus className="h-5 w-5" aria-hidden />
+                  )}
+                  <span className="text-[0.6rem] font-semibold">Add another</span>
+                </button>
+              </div>
+            )}
+
+            <p className="mt-2 text-[0.58rem] leading-snug text-muted-foreground">
+              {uploadingKeepsake
+                ? "Tucking it away…"
+                : "Stored privately — only the two of you can open these photos."}
             </p>
-            <div className="mt-2 flex items-center gap-1.5">
-              <span className="grid h-9 w-9 place-items-center rounded-lg border border-dashed border-border bg-card text-sage">
-                <Camera className="h-4 w-4" />
-              </span>
-              <span className="grid h-9 w-9 place-items-center rounded-lg border border-dashed border-border bg-card text-sage">
-                <Sparkles className="h-4 w-4" />
-              </span>
-              <span className="text-[0.58rem] text-muted-foreground">coming with your backend</span>
-            </div>
           </Panel>
         </div>
       </div>
@@ -507,6 +671,67 @@ export default function Memories() {
             </Button>
             <Button size="sm" onClick={saveLetter}>
               <Mail className="h-3.5 w-3.5" /> Seal it
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={Boolean(viewingKeepsake)}
+        onOpenChange={(open) => {
+          if (!open) setViewingKeepsake(null);
+        }}
+      >
+        <DialogContent className="max-w-xl">
+          <DialogHeader>
+            <DialogTitle className="hand text-[1.5rem]">
+              {viewingKeepsake?.title || "A little keepsake"}
+            </DialogTitle>
+            <DialogDescription className="text-[0.7rem]">
+              {viewingKeepsake
+                ? `${formatDateIn(new Date(viewingKeepsake.date), "UTC", true)} · kept by ${
+                    viewingKeepsake.author === "you" ? data.people.you.name : data.people.me.name
+                  }`
+                : ""}
+            </DialogDescription>
+          </DialogHeader>
+
+          {viewingKeepsake &&
+            (keepsakeUrls[viewingKeepsake.path] ? (
+              <img
+                src={keepsakeUrls[viewingKeepsake.path]}
+                alt={viewingKeepsake.title}
+                className="max-h-[52vh] w-full rounded-2xl bg-muted object-contain"
+              />
+            ) : (
+              <div className="grid h-40 place-items-center rounded-2xl bg-muted text-sage/50">
+                <Camera className="h-6 w-6" aria-hidden />
+              </div>
+            ))}
+
+          <div className="space-y-2.5">
+            <TextField
+              label="Title"
+              value={keepsakeDraft.title}
+              onChange={(event) => setKeepsakeDraft({ ...keepsakeDraft, title: event.target.value })}
+            />
+            <TextareaField
+              label="A line about it"
+              value={keepsakeDraft.note}
+              onChange={(event) => setKeepsakeDraft({ ...keepsakeDraft, note: event.target.value })}
+              placeholder="Why this one stayed with us…"
+            />
+          </div>
+
+          <DialogFooter className="gap-2">
+            <Button variant="ghost" size="sm" onClick={() => void removeKeepsake()}>
+              <Trash2 className="h-3.5 w-3.5" /> Remove
+            </Button>
+            <Button variant="soft" size="sm" onClick={() => setViewingKeepsake(null)}>
+              Close
+            </Button>
+            <Button size="sm" onClick={saveKeepsakeDraft}>
+              Save
             </Button>
           </DialogFooter>
         </DialogContent>

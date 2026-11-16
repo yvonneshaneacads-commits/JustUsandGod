@@ -74,6 +74,7 @@ function buildShared(raw: unknown): UniverseData {
     moneyTalks: stored.moneyTalks ?? seedData.moneyTalks,
     dreams: stored.dreams ?? seedData.dreams,
     memories: stored.memories ?? seedData.memories,
+    keepsakes: stored.keepsakes ?? seedData.keepsakes,
     openWhen: stored.openWhen ?? seedData.openWhen,
     reflections: stored.reflections ?? seedData.reflections,
   };

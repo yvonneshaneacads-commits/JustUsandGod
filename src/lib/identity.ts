@@ -53,6 +53,7 @@ export function swapViewer(data: UniverseData): UniverseData {
       actions: talk.actions.map((action) => ({ ...action, person: other(action.person) })),
     })),
     memories: data.memories.map((memory) => ({ ...memory, author: other(memory.author) })),
+    keepsakes: data.keepsakes.map((keepsake) => ({ ...keepsake, author: other(keepsake.author) })),
     openWhen: data.openWhen.map((letter) => ({ ...letter, from: other(letter.from) })),
     reflections: data.reflections.map((week) => ({
       ...week,

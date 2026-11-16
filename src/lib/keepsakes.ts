@@ -1,0 +1,52 @@
+import { supabase } from "@/integrations/supabase/client";
+
+export const KEEPSAKE_BUCKET = "keepsakes";
+const MAX_BYTES = 10 * 1024 * 1024;
+const ALLOWED = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+
+function extensionFor(file: File) {
+  const fromName = file.name.split(".").pop()?.toLowerCase();
+  if (fromName === "jpeg") return "jpg";
+  if (fromName && ["jpg", "png", "webp", "gif"].includes(fromName)) return fromName;
+  if (file.type === "image/png") return "png";
+  if (file.type === "image/webp") return "webp";
+  if (file.type === "image/gif") return "gif";
+  return "jpg";
+}
+
+export function keepsakeError(file: File): string | null {
+  if (!ALLOWED.includes(file.type)) {
+    return "That file type is not a photo we can keep — try a JPG, PNG, WEBP or GIF.";
+  }
+  if (file.size > MAX_BYTES) {
+    return "That photo is larger than 10 MB. A smaller version will keep just as well.";
+  }
+  return null;
+}
+
+export async function uploadKeepsake(spaceId: string, file: File) {
+  const path = `${spaceId}/${crypto.randomUUID()}.${extensionFor(file)}`;
+  const { error } = await supabase.storage.from(KEEPSAKE_BUCKET).upload(path, file, {
+    contentType: file.type || "image/jpeg",
+    upsert: false,
+  });
+  if (error) throw error;
+  return path;
+}
+
+export async function signedKeepsakeUrls(paths: string[], expiresIn = 21600) {
+  if (!paths.length) return {} as Record<string, string>;
+  const { data, error } = await supabase.storage
+    .from(KEEPSAKE_BUCKET)
+    .createSignedUrls(paths, expiresIn);
+  if (error || !data) return {} as Record<string, string>;
+  const map: Record<string, string> = {};
+  data.forEach((row) => {
+    if (row.path && row.signedUrl) map[row.path] = row.signedUrl;
+  });
+  return map;
+}
+
+export async function deleteKeepsakeFile(path: string) {
+  await supabase.storage.from(KEEPSAKE_BUCKET).remove([path]);
+}

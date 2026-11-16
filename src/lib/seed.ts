@@ -67,6 +67,7 @@ export const seedData: UniverseData = {
   dreams: [],
   lifeNote: "",
   memories: [],
+  keepsakes: [],
   openWhen: [],
   reflections: [],
 };
