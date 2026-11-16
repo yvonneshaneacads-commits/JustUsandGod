@@ -41,7 +41,7 @@ function TopBar() {
   const isDark = data.settings.theme === "dark";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-card/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-border/60 bg-card/95 shadow-[0_1px_0_0_hsl(var(--card))] backdrop-blur-md">
       <div className="mx-auto flex h-14 w-full max-w-[1680px] items-center gap-3 px-3 sm:px-4">
         <div className="hidden items-center gap-1.5 pr-1 md:flex" aria-hidden>
           <span className="h-2.5 w-2.5 rounded-full bg-[hsl(6_62%_68%)]" />
@@ -52,7 +52,7 @@ function TopBar() {
           <BrandMark />
           <MascotAvatar name="parakeet" motion="hop" className="hidden h-7 w-7 sm:inline-block" />
           <span className="flex min-w-0 flex-col leading-none">
-            <span className="hand truncate text-[1.3rem] font-semibold text-sage">Our Little Universe</span>
+            <span className="hand truncate text-[1.42rem] font-semibold leading-none text-sage">Our Little Universe</span>
             <span className="mt-1 hidden truncate text-[0.62rem] font-medium tracking-wide text-muted-foreground sm:block">
               Two lives, three time zones, one shared dream.
             </span>
@@ -138,7 +138,7 @@ function TopBar() {
 
 function SideRail() {
   return (
-    <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-[108px] shrink-0 flex-col gap-1 overflow-y-auto border-r border-border/50 bg-sidebar/80 px-2 py-3 backdrop-blur-sm lg:flex">
+    <aside className="grain sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-[112px] shrink-0 flex-col gap-1 overflow-y-auto border-r border-border/60 bg-sidebar px-2 py-3 lg:flex">
       {NAV_ITEMS.map((item) => {
         const Icon = item.icon;
         return (
@@ -253,8 +253,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             WALLPAPER_STYLES[data.settings.wallpaper] ?? WALLPAPER_STYLES.room,
           )}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-background via-background/75 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-transparent to-background/90" />
+        <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/60 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background/55 via-transparent to-background/85" />
       </div>
 
       <AmbientLayer />

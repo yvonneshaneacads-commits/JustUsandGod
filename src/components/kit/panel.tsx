@@ -48,7 +48,7 @@ export function Panel({
     <section
       id={id}
       className={cn(
-        "grain relative flex flex-col overflow-hidden rounded-[1.5rem] border border-border/80 shadow-card",
+        "grain relative flex flex-col overflow-hidden rounded-[1.5rem] border border-border/80 shadow-card ring-1 ring-card/60",
         tintSurface[tint],
         className,
       )}

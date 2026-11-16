@@ -5,10 +5,10 @@
 @layer base {
   :root {
     /* Paper & ink */
-    --background: 40 55% 95%;
+    --background: 40 52% 94%;
     --foreground: 26 27% 24%;
 
-    --card: 42 67% 98%;
+    --card: 43 76% 98%;
     --card-foreground: 26 27% 24%;
 
     --popover: 42 67% 98%;
@@ -30,7 +30,7 @@
     --destructive: 6 58% 56%;
     --destructive-foreground: 40 60% 98%;
 
-    --border: 36 29% 84%;
+    --border: 34 30% 82%;
     --input: 36 29% 85%;
     --ring: 95 24% 52%;
 
@@ -50,10 +50,10 @@
     --coral: 8 62% 62%;
     --ink: 26 30% 22%;
     --ink-soft: 27 16% 42%;
-    --paper: 40 58% 97%;
-    --paper-deep: 38 42% 92%;
+    --paper: 42 62% 97%;
+    --paper-deep: 38 45% 92%;
 
-    --sidebar: 42 55% 93%;
+    --sidebar: 42 64% 95%;
     --sidebar-foreground: 26 24% 30%;
 
     /* Effects */
