@@ -6,6 +6,7 @@ import {
   Lock,
   Mail,
   MailOpen,
+  Pencil,
   Plus,
   Search,
   Sparkles,
@@ -56,6 +57,7 @@ export default function Memories() {
   const [memoryDraft, setMemoryDraft] = useState<Memory | null>(null);
   const [letterDraft, setLetterDraft] = useState<OpenWhenLetter | null>(null);
   const [openLetter, setOpenLetter] = useState<OpenWhenLetter | null>(null);
+  const [editingAnniversary, setEditingAnniversary] = useState(false);
 
   const today = new Date().toISOString().slice(0, 10);
 
@@ -264,7 +266,40 @@ export default function Memories() {
             <ul className="flex flex-col gap-1.5 text-[0.68rem]">
               <li className="flex items-center justify-between gap-2 rounded-lg bg-blush/70 px-2 py-1.5">
                 <span className="font-semibold">Our anniversary</span>
-                <span className="font-bold">{formatDateIn(new Date(data.settings.anniversary), "UTC", true)}</span>
+                {editingAnniversary ? (
+                  <input
+                    type="date"
+                    autoFocus
+                    aria-label="Our anniversary date"
+                    value={data.settings.anniversary}
+                    onChange={(event) =>
+                      mutate((state) => ({
+                        ...state,
+                        settings: { ...state.settings, anniversary: event.target.value },
+                      }))
+                    }
+                    onBlur={() => {
+                      setEditingAnniversary(false);
+                      toast("Anniversary saved", { description: "Your day counter and dates now use it." });
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") event.currentTarget.blur();
+                      if (event.key === "Escape") setEditingAnniversary(false);
+                    }}
+                    className="h-7 rounded-lg border border-border bg-card px-1.5 text-[0.68rem] font-bold text-ink"
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setEditingAnniversary(true)}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 font-bold transition hover:bg-card/80"
+                    aria-label="Edit our anniversary date"
+                    title="Edit our anniversary"
+                  >
+                    {formatDateIn(new Date(data.settings.anniversary), "UTC", true)}
+                    <Pencil className="h-2.5 w-2.5 text-muted-foreground" aria-hidden />
+                  </button>
+                )}
               </li>
               {data.memories
                 .filter((memory) => memory.kind === "date" || memory.kind === "milestone")
@@ -272,9 +307,21 @@ export default function Memories() {
                 .map((memory) => (
                   <li key={memory.id} className="flex items-center justify-between gap-2 rounded-lg bg-muted/50 px-2 py-1.5">
                     <span className="truncate font-semibold">{memory.title}</span>
-                    <span className="shrink-0 text-muted-foreground">{formatDateIn(new Date(memory.date), "UTC")}</span>
+                    <button
+                      type="button"
+                      onClick={() => setMemoryDraft({ ...memory })}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-muted-foreground transition hover:bg-card/80 hover:text-ink"
+                      aria-label={`Edit the date for ${memory.title}`}
+                      title="Edit this date"
+                    >
+                      {formatDateIn(new Date(memory.date), "UTC")}
+                      <Pencil className="h-2.5 w-2.5" aria-hidden />
+                    </button>
                   </li>
                 ))}
+              <li className="px-1 pt-0.5 text-[0.58rem] text-muted-foreground">
+                Tap any date to change it — memories open with their full details.
+              </li>
             </ul>
           </Panel>
 
