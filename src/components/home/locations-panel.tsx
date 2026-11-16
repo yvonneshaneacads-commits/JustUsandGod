@@ -41,8 +41,10 @@ function WeatherLine({ city, country }: { city: string; country: string }) {
       title={`Live weather in ${city} — Open-Meteo`}
     >
       <WeatherGlyph code={weather.code} isDay={weather.isDay} className="h-3 w-3 text-sage" />
-      <span className="tabular-nums">{Math.round(weather.temperature)}°</span>
-      <span className="text-muted-foreground">· {weather.label}</span>
+      <span className="tabular-nums text-[0.66rem] font-bold text-ink">
+        {Math.round(weather.temperature)}°C
+      </span>
+      <span className="truncate text-muted-foreground">· {weather.label}</span>
     </span>
   );
 }
@@ -74,6 +76,7 @@ function PersonTime({ personId }: { personId: PersonId }) {
         <Clock3 className="h-2.5 w-2.5" aria-hidden />
         {formatWeekday(now, person.timezone)}
       </span>
+      <WeatherLine city={person.city} country={person.country} />
     </div>
   );
 }
