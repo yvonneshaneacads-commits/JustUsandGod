@@ -111,8 +111,8 @@ export default function Memories() {
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <PageHeading eyebrow="our little time capsule" title="Memories & Letters">
+    <div className="flex flex-col gap-3.5">
+      <PageHeading eyebrow="our little time capsule" title="Memories & Letters" mascot="orange">
         <Button variant="soft" size="sm" onClick={() => setLetterDraft({ id: makeId("ow"), occasion: OCCASIONS[0], title: "", body: "", from: "you" })}>
           <Mail className="h-3.5 w-3.5" /> Seal a letter
         </Button>
@@ -164,12 +164,12 @@ export default function Memories() {
         </label>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-12">
         <div className="xl:col-span-8">
           {memories.length === 0 ? (
             <SectionCard title="An empty page, for now">
               <EmptyState
-                icon={<Camera className="h-5 w-5" />}
+                mascot="orange"
                 title="Nothing kept here yet"
                 note="Start with one memory: a first call, a parcel, an ordinary evening. Add a date and a few lines, and it lives here."
                 action={

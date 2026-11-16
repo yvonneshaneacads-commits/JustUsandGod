@@ -197,14 +197,14 @@ export default function Faith() {
   const sharedAnswered = data.prayers.filter((prayer) => prayer.status === "answered").length;
 
   return (
-    <div className="flex flex-col gap-3">
-      <PageHeading eyebrow="a quiet corner for two" title="Faith & Prayer">
+    <div className="flex flex-col gap-3.5">
+      <PageHeading eyebrow="a quiet corner for two" title="Faith & Prayer" mascot="parakeet">
         <Button variant="note" size="sm" onClick={openNewPrayer}>
           <Plus className="h-3.5 w-3.5" /> New prayer
         </Button>
       </PageHeading>
 
-      <div className="grid grid-cols-1 gap-3 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-12">
         <div className="flex flex-col gap-3 xl:col-span-8">
           <p className="rounded-xl border border-dashed border-border/80 bg-card/60 px-3 py-1.5 text-[0.64rem] leading-snug text-muted-foreground">
             Add a prayer either of you is carrying, then keep the story: each update is dated underneath, and
@@ -234,7 +234,7 @@ export default function Faith() {
           {prayers.length === 0 ? (
             <SectionCard title="Nothing here yet">
               <EmptyState
-                icon={<HandHeart className="h-5 w-5" />}
+                mascot="parakeet"
                 title="A quiet, open page"
                 note="Write the first thing you're carrying, and we'll keep it here together."
                 action={
@@ -245,7 +245,7 @@ export default function Faith() {
               />
             </SectionCard>
           ) : (
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
               {prayers.map((prayer) => (
                 <section
                   key={prayer.id}

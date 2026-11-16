@@ -397,8 +397,8 @@ export default function Planner() {
   const currentReflection = data.reflections.find((entry) => !entry.archived);
 
   return (
-    <div className="flex flex-col gap-3">
-      <PageHeading eyebrow="two lives, one overlap" title="Weekly Planner">
+    <div className="flex flex-col gap-3.5">
+      <PageHeading eyebrow="two lives, one overlap" title="Weekly Planner" mascot="siamese">
         <div className="flex items-center gap-1 rounded-full border border-border/70 bg-card/80 p-0.5">
           {(["you", "me"] as PersonId[]).map((person) => (
             <button
@@ -462,9 +462,9 @@ export default function Planner() {
         </div>
       </Panel>
 
-      <div className="grid grid-cols-1 gap-3 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-12">
         <div className="flex flex-col gap-3 xl:col-span-8">
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
             {(["you", "me"] as PersonId[]).map((personId) => {
               const person = data.people[personId];
               const laneEvents = data.events
@@ -489,6 +489,7 @@ export default function Planner() {
 
                   {laneEvents.length === 0 ? (
                     <EmptyState
+                      mascot={person.companion}
                       title="An open page"
                       note="Empty does not mean free — add your busy blocks so overlap stays honest."
                       action={
@@ -604,6 +605,7 @@ export default function Planner() {
           >
             {overlaps.length === 0 ? (
               <EmptyState
+                mascot="siamese"
                 title="No shared window on this day"
                 note="Open a little space in either planner, or let the parakeet suggest another day."
                 action={

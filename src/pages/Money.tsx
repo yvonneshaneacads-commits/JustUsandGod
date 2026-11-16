@@ -181,8 +181,8 @@ export default function Money() {
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <PageHeading eyebrow="building wisely, together" title="Money & Future">
+    <div className="flex flex-col gap-3.5">
+      <PageHeading eyebrow="building wisely, together" title="Money & Future" mascot="betta">
         <Button variant="soft" size="sm" onClick={addTrip}>
           <Calculator className="h-3.5 w-3.5" /> New trip
         </Button>
@@ -210,7 +210,7 @@ export default function Money() {
         </Button>
       </PageHeading>
 
-      <div className="grid grid-cols-1 gap-3 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-12">
         <SectionCard
           className="xl:col-span-7"
           title="Visit fund calculator"
@@ -237,6 +237,7 @@ export default function Money() {
         >
           {!trip ? (
             <EmptyState
+              mascot="betta"
               title="No trip estimate yet"
               note="Start one, then type your own airfare, stay and spending. Nothing here is invented — the totals just add up and tell you what to save each month."
               action={
@@ -500,7 +501,7 @@ export default function Money() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-12">
         <SectionCard
           className="xl:col-span-8"
           title={`Monthly money talk${talk ? ` · ${talk.month}` : ""}`}

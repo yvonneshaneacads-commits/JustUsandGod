@@ -233,8 +233,8 @@ export default function Reading() {
     : 0;
 
   return (
-    <div className="flex flex-col gap-3">
-      <PageHeading eyebrow="a cozy shared library" title="Reading Together">
+    <div className="flex flex-col gap-3.5">
+      <PageHeading eyebrow="a cozy shared library" title="Reading Together" mascot="black">
         <Button
           variant="soft"
           size="sm"
@@ -258,7 +258,7 @@ export default function Reading() {
       {!plan ? (
         <SectionCard title="The shelf is waiting">
           <EmptyState
-            icon={<BookOpen className="h-5 w-5" />}
+            mascot="black"
             title="No reading plan yet"
             note="Add a book or devotional, list the chapters, and tick each one as you go — together or on your own."
             action={
@@ -301,7 +301,7 @@ export default function Reading() {
             ))}
           </div>
 
-          <div className="grid grid-cols-1 gap-3 xl:grid-cols-12">
+          <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-12">
             <div className="flex flex-col gap-3 xl:col-span-8">
               <SectionCard
                 title={plan.title}

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
+import { MascotAvatar } from "./bits";
 import { Textarea } from "@/components/ui/textarea";
 
 export function Field({
@@ -79,20 +80,26 @@ export function SelectField({
 
 export function EmptyState({
   icon,
+  mascot,
   title,
   note,
   action,
 }: {
   icon?: ReactNode;
+  mascot?: "siamese" | "orange" | "black" | "parakeet" | "betta";
   title: string;
   note?: string;
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-border/80 bg-card/50 px-4 py-7 text-center">
-      {icon && <span className="text-sage">{icon}</span>}
-      <p className="hand text-[1.05rem] leading-tight text-ink/80">{title}</p>
-      {note && <p className="max-w-sm text-[0.7rem] text-muted-foreground">{note}</p>}
+    <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border/80 bg-card/55 px-5 py-8 text-center">
+      {mascot ? (
+        <MascotAvatar name={mascot} motion="bob" className="h-12 w-12 shadow-note" />
+      ) : (
+        icon && <span className="text-sage">{icon}</span>
+      )}
+      <p className="hand text-[1.2rem] leading-tight text-ink/80">{title}</p>
+      {note && <p className="max-w-sm text-[0.74rem] leading-relaxed text-muted-foreground">{note}</p>}
       {action}
     </div>
   );
@@ -115,10 +122,10 @@ export function SectionCard({
 }) {
   return (
     <section id={id} className={cn("paper-card grain p-4 sm:p-5", className)}>
-      <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+      <div className="mb-3.5 flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="text-[1rem] font-bold tracking-tight sm:text-[1.08rem]">{title}</h2>
-          {subtitle && <p className="mt-0.5 text-[0.7rem] text-muted-foreground">{subtitle}</p>}
+          <h2 className="text-[1.02rem] font-bold tracking-tight sm:text-[1.12rem]">{title}</h2>
+          {subtitle && <p className="mt-1 text-[0.74rem] leading-snug text-muted-foreground">{subtitle}</p>}
         </div>
         {action && <div className="flex flex-wrap items-center gap-1.5">{action}</div>}
       </div>

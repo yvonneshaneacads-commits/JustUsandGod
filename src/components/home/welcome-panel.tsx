@@ -21,7 +21,7 @@ export function WelcomePanel({ className }: { className?: string }) {
       )}
     >
       <div className="pointer-events-none absolute inset-y-0 right-0 w-[52%] sm:w-[48%]">
-        <CompanionGroup className="h-full w-full object-cover object-[60%_center] opacity-95 dark:brightness-[0.82]" />
+        <CompanionGroup className="h-full w-full animate-breathe object-cover object-[60%_center] opacity-95 dark:brightness-[0.82]" />
         <div className="absolute inset-0 bg-gradient-to-r from-card via-card/25 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-card/85 to-transparent" />
       </div>
@@ -72,7 +72,10 @@ export function WelcomePanel({ className }: { className?: string }) {
       </StickyNote>
 
       <span aria-hidden className="pointer-events-none absolute right-4 top-3 text-[hsl(342_60%_72%)]">
-        <Heart className="h-3.5 w-3.5 animate-float" />
+        <Heart className="h-3.5 w-3.5 animate-heart-beat" />
+      </span>
+      <span aria-hidden className="pointer-events-none absolute right-14 top-8 text-[hsl(42_75%_65%)]">
+        <Sparkles className="h-3 w-3 animate-twinkle" />
       </span>
     </section>
   );

@@ -35,7 +35,7 @@ export function QuickAccessPanel({ className }: { className?: string }) {
       className={className}
       bodyClassName="p-2.5"
     >
-      <div className="grid grid-cols-2 gap-2">
+      <div className="stagger-fade grid grid-cols-2 gap-2">
         {TILES.map((tile) => {
           const Icon = tile.icon;
           return (
@@ -43,7 +43,7 @@ export function QuickAccessPanel({ className }: { className?: string }) {
               key={tile.to}
               to={tile.to}
               className={cn(
-                "flex flex-col items-center justify-center gap-1 rounded-xl border border-border/70 px-1 py-2.5 text-center shadow-sm transition hover:-translate-y-0.5 hover:shadow-note",
+                "group flex flex-col items-center justify-center gap-1 rounded-xl border border-border/70 px-1 py-2.5 text-center shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-note",
                 tile.tone === "powder" && "bg-powder",
                 tile.tone === "peach" && "bg-peach",
                 tile.tone === "butter" && "bg-butter",
@@ -51,8 +51,8 @@ export function QuickAccessPanel({ className }: { className?: string }) {
                 tile.rotate,
               )}
             >
-              <Icon className="h-4 w-4 text-ink/80" aria-hidden />
-              <span className="text-[0.62rem] font-bold text-ink/85">{tile.label}</span>
+              <Icon className="h-4 w-4 text-ink/80 transition group-hover:animate-wiggle" aria-hidden />
+              <span className="text-[0.68rem] font-bold text-ink/85">{tile.label}</span>
             </Link>
           );
         })}

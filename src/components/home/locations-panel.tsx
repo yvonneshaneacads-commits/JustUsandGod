@@ -16,21 +16,21 @@ function PersonTime({ personId }: { personId: PersonId }) {
     <div className="flex min-w-0 flex-col gap-1.5">
       <div className="flex items-center gap-1.5">
         <MascotAvatar name={person.companion} className="h-5 w-5" />
-        <span className="truncate text-[0.68rem] font-bold text-ink">
+        <span className="truncate text-[0.74rem] font-bold text-ink">
           {person.name}
         </span>
       </div>
-      <div className="flex items-start gap-1 text-[0.66rem] font-semibold text-muted-foreground">
+      <div className="flex items-start gap-1 text-[0.72rem] font-semibold text-muted-foreground">
         <MapPin className="mt-0.5 h-3 w-3 shrink-0 text-sage" aria-hidden />
         <span className="leading-tight">
           {person.city}, {person.country}
-          <span className="block text-[0.6rem] font-medium text-muted-foreground/90">
+          <span className="block text-[0.66rem] font-medium text-muted-foreground/90">
             ({person.timezone.replace("_", " ")})
           </span>
         </span>
       </div>
       <LiveClock timezone={person.timezone} className="mt-0.5" />
-      <span className="flex items-center gap-1 text-[0.6rem] font-semibold text-muted-foreground">
+      <span className="flex items-center gap-1 text-[0.66rem] font-semibold text-muted-foreground">
         <Clock3 className="h-2.5 w-2.5" aria-hidden />
         {formatWeekday(now, person.timezone)}
       </span>
@@ -59,7 +59,7 @@ export function LocationsPanel({ className }: { className?: string }) {
 
         <div className="flex h-full flex-col items-center justify-center gap-2 self-stretch">
           <span className="h-full w-px border-l border-dashed border-border" aria-hidden />
-          <span className="rotate-[-2deg] whitespace-nowrap rounded-full border border-border/80 bg-butter-soft px-2 py-1 text-[0.58rem] font-bold text-ink/80 shadow-sm">
+          <span className="rotate-[-2deg] whitespace-nowrap rounded-full border border-border/80 bg-butter-soft px-2 py-1 text-[0.64rem] font-bold text-ink/80 shadow-sm">
             {formatDiff(diff)}
           </span>
           <span className="h-full w-px border-l border-dashed border-border" aria-hidden />
@@ -73,7 +73,7 @@ export function LocationsPanel({ className }: { className?: string }) {
         <p className="hand text-[0.92rem] leading-tight text-ink/85">New message from your partner!</p>
         <Link
           to="/close"
-          className="mt-1 inline-flex items-center gap-1 rounded-full border border-border/70 bg-card/80 px-2 py-0.5 text-[0.62rem] font-bold text-sage hover:bg-card"
+          className="mt-1 inline-flex items-center gap-1 rounded-full border border-border/70 bg-card/80 px-2 py-0.5 text-[0.68rem] font-bold text-sage hover:bg-card"
         >
           View <ArrowRight className="h-2.5 w-2.5" aria-hidden />
         </Link>

@@ -97,8 +97,8 @@ export default function Dreams() {
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <PageHeading eyebrow="one year, three years, five" title="Our Dreams Board">
+    <div className="flex flex-col gap-3.5">
+      <PageHeading eyebrow="one year, three years, five" title="Our Dreams Board" mascot="parakeet">
         <Button variant="note" size="sm" onClick={() => setDraft(emptyDream(1))}>
           <Plus className="h-3.5 w-3.5" /> New dream
         </Button>
@@ -109,7 +109,7 @@ export default function Dreams() {
         aiming at for five. You can move anything between them later.
       </p>
 
-      <div className="grid grid-cols-1 gap-3 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-12">
         <SectionCard
           className="xl:col-span-8"
           title="The kind of life we want to build"
@@ -168,7 +168,7 @@ export default function Dreams() {
         </Panel>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-3">
         {HORIZONS.map((horizon) => {
           const dreams = data.dreams.filter((dream) => dream.horizon === horizon.value);
           return (

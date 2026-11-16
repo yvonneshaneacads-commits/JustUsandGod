@@ -15,6 +15,7 @@ import { formatClock, formatDateIn } from "@/lib/time";
 import { NAV_ITEMS } from "./nav-items";
 import { tintChip } from "@/components/kit/panel";
 import { MascotAvatar, WALLPAPER_URL } from "@/components/kit/bits";
+import { AmbientLayer } from "@/components/kit/ambient";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,7 +27,7 @@ import {
 
 function BrandMark() {
   return (
-    <span className="grid h-9 w-9 place-items-center rounded-[0.9rem] border border-border/70 bg-butter-soft shadow-sm">
+    <span className="grid h-9 w-9 place-items-center rounded-[0.9rem] border border-border/70 bg-butter-soft shadow-sm transition duration-300 group-hover/logo:-rotate-6">
       <House className="h-4 w-4 text-sage" aria-hidden />
     </span>
   );
@@ -47,10 +48,11 @@ function TopBar() {
           <span className="h-2.5 w-2.5 rounded-full bg-[hsl(42_80%_68%)]" />
           <span className="h-2.5 w-2.5 rounded-full bg-[hsl(96_32%_62%)]" />
         </div>
-        <Link to="/" className="flex min-w-0 items-center gap-2">
+        <Link to="/" className="group/logo flex min-w-0 items-center gap-2">
           <BrandMark />
+          <MascotAvatar name="parakeet" motion="hop" className="hidden h-7 w-7 sm:inline-block" />
           <span className="flex min-w-0 flex-col leading-none">
-            <span className="hand truncate text-[1.25rem] font-semibold text-sage">Our Little Universe</span>
+            <span className="hand truncate text-[1.3rem] font-semibold text-sage">Our Little Universe</span>
             <span className="mt-1 hidden truncate text-[0.62rem] font-medium tracking-wide text-muted-foreground sm:block">
               Two lives, three time zones, one shared dream.
             </span>
@@ -82,7 +84,7 @@ function TopBar() {
                 className="relative grid h-9 w-9 place-items-center rounded-full border border-transparent text-ink-soft transition hover:border-border hover:bg-muted/70"
               >
                 <Bell className="h-4 w-4" />
-                <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-coral" />
+                <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 animate-pulse rounded-full bg-coral" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
@@ -146,7 +148,7 @@ function SideRail() {
             end={item.to === "/"}
             className={({ isActive }) =>
               cn(
-                "group flex flex-col items-center gap-1 rounded-2xl px-1 py-2 text-center transition",
+                "group flex flex-col items-center gap-1 rounded-2xl px-1 py-2 text-center transition duration-300 hover:-translate-y-0.5",
                 isActive ? "bg-card shadow-card" : "hover:bg-card/60",
               )
             }
@@ -155,7 +157,7 @@ function SideRail() {
               <>
                 <span
                   className={cn(
-                    "grid h-9 w-9 place-items-center rounded-[0.75rem] border border-border/50 transition",
+                    "grid h-9 w-9 place-items-center rounded-[0.75rem] border border-border/50 transition duration-300 group-hover:-rotate-3 group-hover:scale-105",
                     tintChip[item.tone],
                     isActive && "shadow-sm ring-1 ring-sage/30",
                   )}
@@ -201,7 +203,7 @@ function MobileNav() {
               key={item.to}
               to={item.to}
               className={cn(
-                "flex min-w-[62px] flex-col items-center gap-0.5 rounded-xl px-1 py-1",
+                "flex min-w-[62px] flex-col items-center gap-0.5 rounded-xl px-1 py-1 transition active:scale-95",
                 active ? "bg-muted/80" : "",
               )}
             >
@@ -255,12 +257,15 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-transparent to-background/90" />
       </div>
 
+      <AmbientLayer />
       <div className="relative z-10 flex min-h-[100dvh] flex-col">
         <TopBar />
         <div className="flex flex-1">
           <SideRail />
-          <main className="min-w-0 flex-1 px-3 pb-28 pt-4 sm:px-4 lg:pb-10">
-            <div className="mx-auto w-full max-w-[1560px]">{children}</div>
+          <main className="min-w-0 flex-1 px-3 pb-28 pt-4 sm:px-5 lg:pb-10">
+            <div key={pathname} className="page-enter mx-auto w-full max-w-[1560px]">
+              {children}
+            </div>
           </main>
         </div>
       </div>

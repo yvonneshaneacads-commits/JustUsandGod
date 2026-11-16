@@ -39,11 +39,11 @@ export function NotificationsPanel({ className }: { className?: string }) {
     <Panel
       title="Notifications"
       icon={<Bell className="h-3.5 w-3.5 text-sage" aria-hidden />}
-      action={<span className="text-[0.58rem]">delivered by parakeet</span>}
+      action={<span className="text-[0.64rem]">delivered by parakeet</span>}
       className={className}
       bodyClassName="p-2.5"
     >
-      <ul className="flex flex-col gap-0.5">
+      <ul className="stagger-fade flex flex-col gap-0.5">
         {notices.map((notice) => {
           const Icon = ICONS[notice.kind];
           return (
@@ -54,18 +54,18 @@ export function NotificationsPanel({ className }: { className?: string }) {
               >
                 <span
                   className={cn(
-                    "mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-[0.6rem] border border-border/50",
+                    "mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-[0.6rem] border border-border/50 transition group-hover:animate-wiggle",
                     TINTS[notice.kind],
                   )}
                 >
                   <Icon className="h-3.5 w-3.5 text-ink/70" aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[0.7rem] font-bold leading-tight">{notice.title}</span>
-                  <span className="mt-0.5 block truncate text-[0.62rem] leading-tight text-muted-foreground">
+                  <span className="block truncate text-[0.76rem] font-bold leading-tight">{notice.title}</span>
+                  <span className="mt-0.5 block truncate text-[0.68rem] leading-tight text-muted-foreground">
                     {notice.detail}
                   </span>
-                  <span className="mt-0.5 block text-[0.55rem] font-semibold text-muted-foreground/80">
+                  <span className="mt-0.5 block text-[0.61rem] font-semibold text-muted-foreground/80">
                     {notice.when}
                   </span>
                 </span>

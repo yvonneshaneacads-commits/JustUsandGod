@@ -106,7 +106,7 @@ export function PlannerPreview({ className }: { className?: string }) {
           >
             <ChevronLeft className="h-3 w-3" />
           </button>
-          <span className="min-w-[4.6rem] text-center text-[0.8rem] font-bold">
+          <span className="min-w-[4.6rem] text-center text-[0.86rem] font-bold">
             {DAY_LABELS[day]}{" "}
             <span className="text-muted-foreground">{dates[day].getDate()}</span>
           </span>
@@ -127,7 +127,7 @@ export function PlannerPreview({ className }: { className?: string }) {
               type="button"
               onClick={() => setDisplayPerson(personId)}
               className={cn(
-                "rounded-full px-2 py-0.5 text-[0.6rem] font-bold transition",
+                "rounded-full px-2 py-0.5 text-[0.66rem] font-bold transition",
                 displayPerson === personId
                   ? "bg-card text-ink shadow-sm"
                   : "text-muted-foreground hover:text-ink",
@@ -151,16 +151,16 @@ export function PlannerPreview({ className }: { className?: string }) {
             <div key={personId} className={cn("rounded-xl border p-1.5", styles.lane)}>
               <div className="mb-1.5 flex items-center gap-1.5">
                 <MascotAvatar name={person.companion} className="h-5 w-5" />
-                <span className="truncate text-[0.66rem] font-bold">
+                <span className="truncate text-[0.72rem] font-bold">
                   {person.name}
                 </span>
               </div>
-              <p className="mb-1.5 truncate rounded-full bg-card/70 px-1.5 py-0.5 text-[0.55rem] font-semibold text-muted-foreground">
+              <p className="mb-1.5 truncate rounded-full bg-card/70 px-1.5 py-0.5 text-[0.61rem] font-semibold text-muted-foreground">
                 {person.timezone.replace("_", " ")}
               </p>
               <div className="flex flex-col gap-1">
                 {laneEvents.length === 0 && (
-                  <p className="rounded-lg border border-dashed border-border/80 bg-card/60 px-2 py-2 text-[0.6rem] leading-tight text-muted-foreground">
+                  <p className="rounded-lg border border-dashed border-border/80 bg-card/60 px-2 py-2 text-[0.66rem] leading-tight text-muted-foreground">
                     Nothing planned — but plans change, so let&apos;s still ask.
                   </p>
                 )}
@@ -170,13 +170,13 @@ export function PlannerPreview({ className }: { className?: string }) {
                     <div
                       key={event.id}
                       className={cn(
-                        "rounded-lg border px-1.5 py-1 shadow-[0_1px_0_0_hsl(var(--border))]",
+                        "rounded-lg border px-1.5 py-1 shadow-[0_1px_0_0_hsl(var(--border))] transition duration-300 hover:-translate-y-0.5 hover:shadow-note",
                         styles.card,
                         event.ritual && "border-dashed",
                       )}
                     >
-                      <p className="truncate text-[0.66rem] font-bold leading-tight">{event.title}</p>
-                      <p className="text-[0.56rem] font-semibold tabular-nums text-muted-foreground">
+                      <p className="truncate text-[0.72rem] font-bold leading-tight">{event.title}</p>
+                      <p className="text-[0.62rem] font-semibold tabular-nums text-muted-foreground">
                         {formatClock(interval.start, zone)} – {formatClock(interval.end, zone)}
                       </p>
                     </div>
@@ -185,7 +185,7 @@ export function PlannerPreview({ className }: { className?: string }) {
                 {laneEvents.length > 4 && (
                   <Link
                     to="/planner"
-                    className="rounded-lg bg-card/70 px-1.5 py-0.5 text-center text-[0.56rem] font-bold text-sage"
+                    className="rounded-lg bg-card/70 px-1.5 py-0.5 text-center text-[0.62rem] font-bold text-sage"
                   >
                     +{laneEvents.length - 4} more
                   </Link>
@@ -199,10 +199,10 @@ export function PlannerPreview({ className }: { className?: string }) {
       <div className="rounded-xl border border-peach/80 bg-peach-soft p-2">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
-            <Heart className="h-3.5 w-3.5 text-coral" aria-hidden />
-            <span className="text-[0.72rem] font-bold">Our Time (Overlap)</span>
+            <Heart className="h-3.5 w-3.5 animate-heart-beat text-coral" aria-hidden />
+            <span className="text-[0.78rem] font-bold">Our Time (Overlap)</span>
             {overlaps.length > 1 && (
-              <span className="rounded-full bg-card/70 px-1.5 text-[0.55rem] font-bold text-muted-foreground">
+              <span className="rounded-full bg-card/70 px-1.5 text-[0.61rem] font-bold text-muted-foreground">
                 +{overlaps.length - 1} more
               </span>
             )}
@@ -210,7 +210,7 @@ export function PlannerPreview({ className }: { className?: string }) {
           <button
             type="button"
             onClick={createCall}
-            className="inline-flex items-center gap-1 rounded-full bg-card px-2 py-1 text-[0.6rem] font-bold text-sage shadow-sm transition hover:bg-card/80"
+            className="inline-flex items-center gap-1 rounded-full bg-card px-2 py-1 text-[0.66rem] font-bold text-sage shadow-sm transition hover:bg-card/80"
           >
             <Plus className="h-2.5 w-2.5" aria-hidden /> Create call / date
           </button>
@@ -218,22 +218,22 @@ export function PlannerPreview({ className }: { className?: string }) {
 
         {best ? (
           <>
-            <p className="mt-1 text-[0.72rem] font-bold tabular-nums">
+            <p className="mt-1 text-[0.78rem] font-bold tabular-nums">
               {formatClock(best.start, zone)} – {formatClock(best.end, zone)}
-              <span className="ml-1.5 rounded-full bg-card/70 px-1.5 py-0.5 text-[0.55rem] font-semibold text-ink-soft">
+              <span className="ml-1.5 rounded-full bg-card/70 px-1.5 py-0.5 text-[0.61rem] font-semibold text-ink-soft">
                 {formatDuration(best.minutes)} free
               </span>
             </p>
-            <p className="mt-0.5 text-[0.58rem] font-medium text-ink-soft">
+            <p className="mt-0.5 text-[0.64rem] font-medium text-ink-soft">
               {formatClock(best.start, data.people.you.timezone)} for {data.people.you.nickname} ·{" "}
               {formatClock(best.start, data.people.me.timezone)} for {data.people.me.nickname}
             </p>
-            <p className="mt-0.5 text-[0.56rem] text-muted-foreground">
+            <p className="mt-0.5 text-[0.62rem] text-muted-foreground">
               Both of your open hours, minus every busy block.
             </p>
           </>
         ) : (
-          <p className="mt-1 text-[0.62rem] text-muted-foreground">
+          <p className="mt-1 text-[0.68rem] text-muted-foreground">
             No overlap on this day yet — try opening a little time in either planner.
           </p>
         )}

@@ -137,6 +137,41 @@ export default {
           "0%": { opacity: "0", transform: "translateY(8px) scale(0.98)" },
           "100%": { opacity: "1", transform: "translateY(0) scale(1)" },
         },
+        bob: {
+          "0%, 100%": { transform: "translateY(0) rotate(-0.6deg)" },
+          "50%": { transform: "translateY(-4px) rotate(0.8deg)" },
+        },
+        hop: {
+          "0%, 100%": { transform: "translateY(0) scale(1)" },
+          "35%": { transform: "translateY(-7px) scale(1.03, 0.97)" },
+          "60%": { transform: "translateY(0) scale(0.98, 1.02)" },
+        },
+        wiggle: {
+          "0%, 100%": { transform: "rotate(-3deg)" },
+          "50%": { transform: "rotate(3deg)" },
+        },
+        "heart-beat": {
+          "0%, 100%": { transform: "scale(1)" },
+          "18%": { transform: "scale(1.16)" },
+          "32%": { transform: "scale(1)" },
+          "46%": { transform: "scale(1.1)" },
+        },
+        "page-in": {
+          "0%": { opacity: "0", transform: "translateY(10px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+        shimmer: {
+          "0%": { backgroundPosition: "-160% 0" },
+          "100%": { backgroundPosition: "260% 0" },
+        },
+        "swim-x": {
+          "0%, 100%": { transform: "translateX(-3px) rotate(-1deg)" },
+          "50%": { transform: "translateX(5px) rotate(1.5deg)" },
+        },
+        breathe: {
+          "0%, 100%": { transform: "scale(1)" },
+          "50%": { transform: "scale(1.035)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -146,6 +181,14 @@ export default {
         swim: "swim 5s ease-in-out infinite",
         twinkle: "twinkle 4s ease-in-out infinite",
         "pop-in": "pop-in 0.35s cubic-bezier(0.33, 1, 0.68, 1) both",
+        bob: "bob 5.5s ease-in-out infinite",
+        hop: "hop 4.6s ease-in-out infinite",
+        wiggle: "wiggle 3.4s ease-in-out infinite",
+        "heart-beat": "heart-beat 2.8s ease-in-out infinite",
+        "page-in": "page-in 0.45s cubic-bezier(0.33, 1, 0.68, 1) both",
+        shimmer: "shimmer 3.2s linear infinite",
+        "swim-x": "swim-x 6s ease-in-out infinite",
+        breathe: "breathe 13s ease-in-out infinite",
       },
     },
   },

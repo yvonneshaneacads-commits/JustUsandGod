@@ -20,14 +20,26 @@ const SPRITES: Record<CompanionName, { zoom: number; x: number; y: number }> = {
   betta: { zoom: 430, x: 50, y: 82 },
 };
 
+const MOTION: Record<string, string> = {
+  bob: "animate-bob",
+  hop: "animate-hop",
+  sway: "animate-sway",
+  swim: "animate-swim-x",
+  wiggle: "animate-wiggle",
+};
+
 export function MascotAvatar({
   name,
   className,
   decorative = true,
+  motion = "none",
+  delay,
 }: {
   name: CompanionName;
   className?: string;
   decorative?: boolean;
+  motion?: "none" | "bob" | "hop" | "sway" | "swim" | "wiggle";
+  delay?: number;
 }) {
   const sprite = SPRITES[name];
   return (
@@ -35,7 +47,8 @@ export function MascotAvatar({
       role={decorative ? "presentation" : "img"}
       aria-label={decorative ? undefined : `${name} companion`}
       className={cn(
-        "inline-block shrink-0 overflow-hidden rounded-full border-2 border-card bg-butter-soft shadow-sm",
+        "inline-block shrink-0 overflow-hidden rounded-full border-2 border-card bg-butter-soft shadow-sm transition-transform duration-300 hover:scale-105",
+        motion !== "none" && MOTION[motion],
         className,
       )}
       style={{
@@ -43,6 +56,7 @@ export function MascotAvatar({
         backgroundSize: `${sprite.zoom}% auto`,
         backgroundPosition: `${sprite.x}% ${sprite.y}%`,
         backgroundRepeat: "no-repeat",
+        animationDelay: delay ? `${delay}s` : undefined,
       }}
     />
   );
@@ -132,9 +146,11 @@ export function SoftProgress({
   return (
     <div className={cn("w-full overflow-hidden rounded-full bg-muted", height, className)}>
       <div
-        className={cn("h-full rounded-full transition-[width] duration-500 ease-soft", tones[tone])}
+        className={cn("relative h-full overflow-hidden rounded-full transition-[width] duration-700 ease-soft", tones[tone])}
         style={{ width: `${Math.min(100, Math.max(0, value))}%` }}
-      />
+      >
+        <span className="shimmer-bar absolute inset-0 animate-shimmer" aria-hidden />
+      </div>
     </div>
   );
 }
@@ -164,17 +180,24 @@ export function IconTile({
 export function PageHeading({
   eyebrow,
   title,
+  mascot,
   children,
 }: {
   eyebrow: string;
   title: string;
+  mascot?: CompanionName;
   children?: ReactNode;
 }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <p className="hand text-[1.05rem] text-sage">{eyebrow}</p>
-        <h1 className="text-[1.7rem] font-bold leading-tight tracking-tight sm:text-[2rem]">{title}</h1>
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+      <div className="flex items-center gap-3">
+        {mascot && (
+          <MascotAvatar name={mascot} motion="bob" className="h-11 w-11 shadow-note sm:h-12 sm:w-12" />
+        )}
+        <div>
+          <p className="hand text-[1.15rem] text-sage">{eyebrow}</p>
+          <h1 className="text-[1.9rem] font-bold leading-[1.1] tracking-tight sm:text-[2.25rem]">{title}</h1>
+        </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">{children}</div>
     </div>

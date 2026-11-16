@@ -144,7 +144,7 @@ export function OverviewPanel({ className }: { className?: string }) {
       className={cn("relative", className)}
       bodyClassName="p-0 pb-10"
     >
-      <ul className="flex flex-col">
+      <ul className="stagger-fade flex flex-col">
         {rows.map((row) => {
           const Icon = row.icon;
           return (
@@ -153,19 +153,19 @@ export function OverviewPanel({ className }: { className?: string }) {
                 to={row.href}
                 className="group flex items-center gap-2.5 px-3.5 py-[0.42rem] transition hover:bg-muted/50"
               >
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-[0.6rem] border border-border/50 bg-card/80 text-ink-soft">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-[0.6rem] border border-border/50 bg-card/80 text-ink-soft transition-transform duration-300 group-hover:animate-wiggle">
                   <Icon className="h-3.5 w-3.5" aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-1.5 text-[0.76rem] font-bold leading-tight text-ink">
+                  <span className="flex items-center gap-1.5 text-[0.82rem] font-bold leading-tight text-ink">
                     {row.label}
                     {row.done && (
-                      <span className="rounded-full bg-sage-soft px-1.5 text-[0.55rem] font-bold text-sage">
+                      <span className="rounded-full bg-sage-soft px-1.5 text-[0.61rem] font-bold text-sage">
                         done
                       </span>
                     )}
                   </span>
-                  <span className="block truncate text-[0.64rem] font-medium leading-snug text-muted-foreground">
+                  <span className="block truncate text-[0.7rem] font-medium leading-snug text-muted-foreground">
                     {row.value}
                   </span>
                 </span>

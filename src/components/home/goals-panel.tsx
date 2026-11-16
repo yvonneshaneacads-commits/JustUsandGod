@@ -3,7 +3,7 @@ import { ArrowRight, Home, PiggyBank, Plus, Target, Wallet } from "lucide-react"
 import { useUniverse } from "@/store/universe";
 import { currency } from "@/lib/time";
 import { Panel } from "@/components/kit/panel";
-import { SoftProgress, WALLPAPER_URL } from "@/components/kit/bits";
+import { MascotAvatar, SoftProgress, WALLPAPER_URL } from "@/components/kit/bits";
 import { cn } from "@/lib/utils";
 
 const GOAL_ICONS = [PiggyBank, Wallet, Target, Home];
@@ -17,14 +17,15 @@ export function GoalsPanel({ className }: { className?: string }) {
     return (
       <Panel title="Shared Goals" className={className}>
         <div className="flex flex-col items-center gap-2 px-3 py-5 text-center">
+          <MascotAvatar name="betta" motion="swim" className="h-11 w-11" />
           <p className="hand text-[1.15rem] leading-tight text-sage">A blank page for our future</p>
-          <p className="max-w-[30ch] text-[0.64rem] leading-snug text-muted-foreground">
+          <p className="max-w-[30ch] text-[0.7rem] leading-snug text-muted-foreground">
             Name a fund, set the target, then add what each of you puts in. Progress and the finish date work
             themselves out.
           </p>
           <Link
             to="/money"
-            className="inline-flex items-center gap-1 rounded-full bg-sage-soft px-3 py-1 text-[0.7rem] font-bold text-sage hover:bg-sage/15"
+            className="inline-flex items-center gap-1 rounded-full bg-sage-soft px-3 py-1 text-[0.76rem] font-bold text-sage hover:bg-sage/15"
           >
             <Plus className="h-3 w-3" /> Create our first fund
           </Link>
@@ -54,7 +55,7 @@ export function GoalsPanel({ className }: { className?: string }) {
     >
       <Link
         to="/money"
-        className="relative flex items-stretch gap-2.5 overflow-hidden rounded-xl border border-border/70 bg-card p-2 shadow-sm transition hover:shadow-note"
+        className="hover-lift relative flex items-stretch gap-2.5 overflow-hidden rounded-xl border border-border/70 bg-card p-2 shadow-sm"
       >
         <div className="relative h-[74px] w-[92px] shrink-0 overflow-hidden rounded-lg border border-border/60">
           <img
@@ -71,7 +72,7 @@ export function GoalsPanel({ className }: { className?: string }) {
             <span className="hand text-[1.05rem] leading-none text-sage">{pct}%</span>
           </div>
           <SoftProgress value={pct} tone="sage" height="h-2" />
-          <div className="flex flex-wrap items-center justify-between gap-x-2 text-[0.6rem] font-semibold text-muted-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 text-[0.66rem] font-semibold text-muted-foreground">
             <span className="tabular-nums text-ink">
               {currency(saved)} <span className="text-muted-foreground">/ {currency(featured.target)}</span>
             </span>
@@ -93,7 +94,7 @@ export function GoalsPanel({ className }: { className?: string }) {
               key={goal.id}
               to="/money"
               className={cn(
-                "inline-flex items-center gap-1 rounded-full border border-border/70 px-2 py-1 text-[0.6rem] font-bold transition hover:-translate-y-0.5",
+                "inline-flex items-center gap-1 rounded-full border border-border/70 px-2 py-1 text-[0.66rem] font-bold transition hover:-translate-y-0.5",
                 goal.accent === "sage" && "bg-sage-soft",
                 goal.accent === "powder" && "bg-powder-soft",
                 goal.accent === "blush" && "bg-blush",
@@ -111,7 +112,7 @@ export function GoalsPanel({ className }: { className?: string }) {
         })}
         <Link
           to="/money"
-          className="inline-flex items-center gap-1 rounded-full border border-dashed border-border bg-card/60 px-2 py-1 text-[0.6rem] font-bold text-muted-foreground hover:text-sage"
+          className="inline-flex items-center gap-1 rounded-full border border-dashed border-border bg-card/60 px-2 py-1 text-[0.66rem] font-bold text-muted-foreground hover:text-sage"
         >
           <Plus className="h-3 w-3" aria-hidden /> Add goal
         </Link>

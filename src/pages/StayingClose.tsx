@@ -148,8 +148,8 @@ export default function StayingClose() {
   const recent = [...data.moods].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
 
   return (
-    <div className="flex flex-col gap-3">
-      <PageHeading eyebrow="soft landings only" title="Staying Close">
+    <div className="flex flex-col gap-3.5">
+      <PageHeading eyebrow="soft landings only" title="Staying Close" mascot="orange">
         <Button variant="note" size="sm" onClick={() => openCheckIn("you")}>
           <Smile className="h-3.5 w-3.5" /> How am I today?
         </Button>
@@ -158,7 +158,7 @@ export default function StayingClose() {
         </Button>
       </PageHeading>
 
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
         {(["you", "me"] as PersonId[]).map((personId) => {
           const person = data.people[personId];
           const mood = personId === "you" ? youMood : meMood;
@@ -202,6 +202,7 @@ export default function StayingClose() {
                     </>
                   ) : (
                     <EmptyState
+                      mascot={person.companion}
                       title="No check-in yet"
                       note="Tap below to say how today feels — one small honest sentence is enough."
                     />
@@ -242,7 +243,7 @@ export default function StayingClose() {
         })}
       </div>
 
-      <div className="grid grid-cols-1 gap-3 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-12">
         <SectionCard
           className="xl:col-span-8"
           title="Little love notes"

@@ -61,8 +61,8 @@ export default function Settings() {
     }));
 
   return (
-    <div className="flex flex-col gap-3">
-      <PageHeading eyebrow="make it truly ours" title="Settings & Personalisation">
+    <div className="flex flex-col gap-3.5">
+      <PageHeading eyebrow="make it truly ours" title="Settings & Personalisation" mascot="black">
         <Button
           variant="soft"
           size="sm"
@@ -78,9 +78,9 @@ export default function Settings() {
         </Button>
       </PageHeading>
 
-      <div className="grid grid-cols-1 gap-3 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-12">
         <div className="flex flex-col gap-3 xl:col-span-8">
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
             {(["you", "me"] as PersonId[]).map((personId) => {
               const person = data.people[personId];
               return (

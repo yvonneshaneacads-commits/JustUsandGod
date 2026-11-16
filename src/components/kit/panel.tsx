@@ -54,14 +54,14 @@ export function Panel({
       )}
     >
       {(title || action) && (
-        <header className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-2.5 sm:px-5">
+        <header className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-2.5">
             {icon && (
               <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-card/80 text-ink-soft shadow-sm">
                 {icon}
               </span>
             )}
-            <h2 className="truncate text-[0.95rem] font-bold tracking-tight sm:text-base">{title}</h2>
+            <h2 className="truncate text-[1rem] font-bold tracking-tight sm:text-[1.06rem]">{title}</h2>
           </div>
           {action && <div className="shrink-0 text-[0.72rem] font-semibold text-muted-foreground">{action}</div>}
         </header>
@@ -93,7 +93,7 @@ export function StickyNote({
   return (
     <div
       className={cn(
-        "relative rounded-[0.5rem] border border-border/70 px-3 py-2 shadow-note",
+        "relative rounded-[0.5rem] border border-border/70 px-3 py-2 shadow-note transition duration-300 hover:rotate-0 hover:scale-[1.02]",
         tones[tone],
         className,
       )}
