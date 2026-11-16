@@ -160,8 +160,24 @@ export default function Memories() {
         memories: exists ? state.memories.map(memory => memory.id === memoryDraft.id ? memoryDraft : memory) : [memoryDraft, ...state.memories]
       };
     });
+    const exists = data.memories.some(memory => memory.id === memoryDraft.id);
     setMemoryDraft(null);
-    toast("A new memory has found its home");
+    toast(exists ? "Memory updated" : "A new memory has found its home");
+  };
+  const deleteMemory = async (memory: Memory) => {
+    if (!window.confirm(`Delete “${memory.title}”? ${memory.imagePath ? "Its photo is removed too. " : ""}This cannot be undone.`)) {
+      return;
+    }
+    if (memory.imagePath) {
+      await deletePrivateImage(memory.imagePath);
+    }
+    mutate(state => ({
+      ...state,
+      memories: state.memories.filter(item => item.id !== memory.id)
+    }));
+    setMemoryDraft(null);
+    setMemoryPreview(null);
+    toast("Memory deleted");
   };
   const saveLetter = () => {
     if (!letterDraft || !letterDraft.title.trim()) {
@@ -231,7 +247,88 @@ export default function Memories() {
                     <Plus className="h-3 w-3" /> Keep our first memory
                   </Button>} />
             </SectionCard> : <div className="columns-1 gap-3 sm:columns-2 [&>*]:mb-3">
-              {memories.map((memory, index) => {})}
+              {memories.map((memory, index) => (
+                <article
+                  key={memory.id}
+                  className={cn(
+                    "grain relative break-inside-avoid rounded-xl border border-border/70 p-3 shadow-card",
+                    PALETTES[memory.palette],
+                    index % 4 === 0 ? "rotate-[0.5deg]" : index % 4 === 2 ? "-rotate-[0.4deg]" : ""
+                  )}
+                >
+                  <span className="washi absolute -top-2 left-4 h-4 w-12 rotate-[-4deg] rounded-[2px] opacity-80" />
+                  <div className="mb-1 flex items-start justify-between gap-2">
+                    <div>
+                      <p className="text-[0.58rem] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                        {memory.kind} · {formatDateIn(new Date(memory.date), "UTC", true)}
+                      </p>
+                      <h3 className="hand text-[1.2rem] leading-tight text-ink/85">{memory.title}</h3>
+                    </div>
+                    {memory.visibility === "private" ? (
+                      <Pill tone="cream">
+                        <Lock className="h-2.5 w-2.5" /> private
+                      </Pill>
+                    ) : (
+                      <Heart className="mt-1 h-3 w-3 shrink-0 text-coral/70" aria-hidden />
+                    )}
+                  </div>
+
+                  {memory.imagePath && imageUrls[memory.imagePath] && (
+                    <img
+                      src={imageUrls[memory.imagePath]}
+                      alt={memory.title}
+                      loading="lazy"
+                      className="mb-2 max-h-64 w-full rounded-xl border border-border/60 object-cover"
+                    />
+                  )}
+
+                  <p className="font-read text-[0.78rem] leading-snug text-ink-soft">{memory.body}</p>
+
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                    {memory.tags.map(tag => (
+                      <span
+                        key={tag}
+                        className="rounded-full bg-card/70 px-1.5 py-0.5 text-[0.54rem] font-semibold text-ink-soft"
+                      >
+                        #{tag}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="mt-1.5 flex items-center justify-between gap-2 border-t border-dashed border-border/60 pt-1.5">
+                    <span className="flex items-center gap-1 text-[0.56rem] text-muted-foreground">
+                      <MascotAvatar
+                        name={memory.author === "you" ? data.people.you.companion : data.people.me.companion}
+                        className="h-3.5 w-3.5"
+                      />
+                      {memory.author === "you" ? data.people.you.name : data.people.me.name}
+                    </span>
+                    <span className="flex items-center gap-0.5">
+                      <button
+                        type="button"
+                        aria-label={`Edit ${memory.title}`}
+                        title="Edit this memory"
+                        onClick={() => {
+                          setMemoryDraft({ ...memory });
+                          setMemoryPreview(null);
+                        }}
+                        className="grid h-6 w-6 place-items-center rounded-full text-ink-soft transition hover:bg-card/80 hover:text-sage"
+                      >
+                        <Pencil className="h-3 w-3" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Delete ${memory.title}`}
+                        title="Delete this memory"
+                        onClick={() => void deleteMemory(memory)}
+                        className="grid h-6 w-6 place-items-center rounded-full text-ink-soft transition hover:bg-destructive/10 hover:text-destructive"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </span>
+                  </div>
+                </article>
+              ))}
             </div>}
         </div>
 
@@ -424,6 +521,11 @@ export default function Memories() {
           }))} />
             </div>}
           <DialogFooter className="gap-2">
+            {memoryDraft && data.memories.some(memory => memory.id === memoryDraft.id) && (
+              <Button variant="ghost" size="sm" onClick={() => void deleteMemory(memoryDraft)}>
+                <Trash2 className="h-3.5 w-3.5" /> Delete
+              </Button>
+            )}
             <Button variant="soft" size="sm" onClick={() => setMemoryDraft(null)}>
               Cancel
             </Button>
