@@ -39,7 +39,7 @@ const Home = () => {
         <p className="hand text-center text-[1.02rem] text-ink-soft/80">
           two lives, three time zones, one shared dream · this little world is ours
         </p>
-        <MascotAvatar name="parakeet" delay={0.6} className="h-8 w-8" />
+        <MascotAvatar name="parakeet" className="h-8 w-8" />
       </div>
     </div>
   );

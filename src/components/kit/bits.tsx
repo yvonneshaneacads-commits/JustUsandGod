@@ -4,7 +4,6 @@ import { formatClock, formatDateIn, formatWeekday, isDaytime } from "@/lib/time"
 import { useNow } from "@/store/universe";
 import { tintChip, type Tint } from "./panel";
 import { Moon, Sun } from "lucide-react";
-import { AnimatedMascot } from "@/components/mascots/animated-mascot";
 
 export const MASCOTS_URL =
   "https://cdn.enter.pro/resources/uid_100708801/our-little-universe-mascots_344951c8.png";
@@ -13,28 +12,39 @@ export const WALLPAPER_URL =
 
 export type CompanionName = "siamese" | "orange" | "black" | "parakeet" | "betta";
 
+const SPRITES: Record<CompanionName, { zoom: number; x: number; y: number }> = {
+  siamese: { zoom: 470, x: 24, y: 45 },
+  orange: { zoom: 470, x: 58, y: 42 },
+  black: { zoom: 470, x: 77, y: 44 },
+  parakeet: { zoom: 400, x: 33, y: 4 },
+  betta: { zoom: 430, x: 50, y: 82 },
+};
+
 export function MascotAvatar({
   name,
   className,
   decorative = true,
-  delay = 0,
 }: {
   name: CompanionName;
   className?: string;
   decorative?: boolean;
-  delay?: number;
 }) {
+  const sprite = SPRITES[name];
   return (
     <span
       role={decorative ? "presentation" : "img"}
       aria-label={decorative ? undefined : `${name} companion`}
       className={cn(
-        "relative inline-flex shrink-0 items-end justify-center overflow-hidden rounded-full border-2 border-card bg-butter-soft shadow-sm",
+        "inline-block shrink-0 overflow-hidden rounded-full border-2 border-card bg-butter-soft shadow-sm",
         className,
       )}
-    >
-      <AnimatedMascot name={name} delay={delay} />
-    </span>
+      style={{
+        backgroundImage: `url(${MASCOTS_URL})`,
+        backgroundSize: `${sprite.zoom}% auto`,
+        backgroundPosition: `${sprite.x}% ${sprite.y}%`,
+        backgroundRepeat: "no-repeat",
+      }}
+    />
   );
 }
 

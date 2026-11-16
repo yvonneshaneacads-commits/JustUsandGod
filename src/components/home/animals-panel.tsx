@@ -21,14 +21,13 @@ export function AnimalsPanel({ className }: { className?: string }) {
       bodyClassName="p-2.5"
     >
       <ul className="stagger-fade flex flex-col gap-1">
-        {FRIENDS.map((friend, index) => (
+        {FRIENDS.map((friend) => (
           <li
             key={friend.name}
             className="flex items-start gap-2.5 rounded-xl border border-transparent px-1.5 py-1.5 transition duration-300 hover:-translate-y-0.5 hover:border-border/70 hover:bg-card/80"
           >
             <MascotAvatar
               name={friend.name}
-              delay={index * 0.35}
               className="h-10 w-10"
             />
             <div className="min-w-0">
