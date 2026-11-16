@@ -4,11 +4,10 @@ import {
   ChevronRight,
   House,
   Moon,
-  Music2,
   Sun,
   Sparkles,
 } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useNow, useUniverse } from "@/store/universe";
 import { buildNotifications } from "@/lib/notifications";
@@ -17,7 +16,7 @@ import { NAV_ITEMS } from "./nav-items";
 import { tintChip } from "@/components/kit/panel";
 import { MascotAvatar, WALLPAPER_URL } from "@/components/kit/bits";
 import { AmbientLayer } from "@/components/kit/ambient";
-import { YouTubeAmbient } from "@/components/music/youtube-ambient";
+import { MusicMenu } from "@/components/music/music-menu";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -41,8 +40,6 @@ function TopBar() {
   const timezone = data.people.you.timezone;
   const notices = buildNotifications(data);
   const isDark = data.settings.theme === "dark";
-  const [musicOpen, setMusicOpen] = useState(false);
-
   return (
     <>
     <header className="sticky top-0 z-40 border-b border-border/60 bg-card/95 shadow-[0_1px_0_0_hsl(var(--card))] backdrop-blur-md">
@@ -110,21 +107,7 @@ function TopBar() {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <button
-            type="button"
-            onClick={() => setMusicOpen((open) => !open)}
-            aria-pressed={musicOpen}
-            title={musicOpen ? "Hide our song" : "Play our song"}
-            aria-label={musicOpen ? "Hide our background music" : "Play our background music"}
-            className={cn(
-              "grid h-9 w-9 place-items-center rounded-full border transition",
-              musicOpen
-                ? "border-sage/40 bg-sage-soft text-sage"
-                : "border-transparent text-ink-soft hover:border-border hover:bg-muted/70",
-            )}
-          >
-            <Music2 className="h-4 w-4" />
-          </button>
+          <MusicMenu />
 
           <button
             type="button"
@@ -153,7 +136,6 @@ function TopBar() {
       </div>
 
     </header>
-      {musicOpen && <YouTubeAmbient onClose={() => setMusicOpen(false)} />}
     </>
   );
 }
