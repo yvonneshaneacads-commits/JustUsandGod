@@ -50,7 +50,7 @@ function TopBar() {
         </div>
         <Link to="/" className="group/logo flex min-w-0 items-center gap-2">
           <BrandMark />
-          <MascotAvatar name="parakeet" motion="hop" className="hidden h-7 w-7 sm:inline-block" />
+          <MascotAvatar name="parakeet" className="hidden h-7 w-7 sm:inline-block" />
           <span className="flex min-w-0 flex-col leading-none">
             <span className="hand truncate text-[1.42rem] font-semibold leading-none text-sage">Our Little Universe</span>
             <span className="mt-1 hidden truncate text-[0.62rem] font-medium tracking-wide text-muted-foreground sm:block">

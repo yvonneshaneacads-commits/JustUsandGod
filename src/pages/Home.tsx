@@ -35,11 +35,11 @@ const Home = () => {
       </div>
 
       <div className="flex items-center justify-center gap-2.5 pt-1.5">
-        <MascotAvatar name="betta" motion="swim" className="h-8 w-8" />
+        <MascotAvatar name="betta" className="h-8 w-8" />
         <p className="hand text-center text-[1.02rem] text-ink-soft/80">
           two lives, three time zones, one shared dream · this little world is ours
         </p>
-        <MascotAvatar name="parakeet" motion="hop" delay={0.6} className="h-8 w-8" />
+        <MascotAvatar name="parakeet" delay={0.6} className="h-8 w-8" />
       </div>
     </div>
   );

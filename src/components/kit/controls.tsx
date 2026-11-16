@@ -94,7 +94,7 @@ export function EmptyState({
   return (
     <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border/80 bg-card/55 px-5 py-8 text-center">
       {mascot ? (
-        <MascotAvatar name={mascot} motion="bob" className="h-12 w-12 shadow-note" />
+        <MascotAvatar name={mascot} className="h-12 w-12 shadow-note" />
       ) : (
         icon && <span className="text-sage">{icon}</span>
       )}

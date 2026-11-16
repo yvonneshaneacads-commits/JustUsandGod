@@ -29,17 +29,6 @@ export function AnimalsPanel({ className }: { className?: string }) {
             <MascotAvatar
               name={friend.name}
               delay={index * 0.35}
-              motion={
-                friend.name === "orange"
-                  ? "hop"
-                  : friend.name === "black"
-                    ? "bob"
-                    : friend.name === "parakeet"
-                      ? "hop"
-                      : friend.name === "betta"
-                        ? "swim"
-                        : "sway"
-              }
               className="h-10 w-10"
             />
             <div className="min-w-0">

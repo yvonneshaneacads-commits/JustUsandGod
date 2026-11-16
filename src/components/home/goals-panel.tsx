@@ -17,7 +17,7 @@ export function GoalsPanel({ className }: { className?: string }) {
     return (
       <Panel title="Shared Goals" className={className}>
         <div className="flex flex-col items-center gap-2 px-3 py-5 text-center">
-          <MascotAvatar name="betta" motion="swim" className="h-11 w-11" />
+          <MascotAvatar name="betta" className="h-11 w-11" />
           <p className="hand text-[1.15rem] leading-tight text-sage">A blank page for our future</p>
           <p className="max-w-[30ch] text-[0.7rem] leading-snug text-muted-foreground">
             Name a fund, set the target, then add what each of you puts in. Progress and the finish date work
