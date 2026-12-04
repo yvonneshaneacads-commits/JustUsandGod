@@ -2,11 +2,12 @@ import { Link, useLocation } from "react-router-dom";
 import {
   Bell,
   ChevronRight,
-  House,
   ChevronDown,
+  Download,
   Moon,
   Sun,
 } from "lucide-react";
+import { toast } from "sonner";
 import { useEffect, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useNow, useUniverse } from "@/store/universe";
@@ -14,6 +15,7 @@ import { buildNotifications } from "@/lib/notifications";
 import { formatClock, formatDateIn } from "@/lib/time";
 import { NAV_ITEMS } from "./nav-items";
 import { tintChip } from "@/components/kit/panel";
+import { useInstallPrompt } from "@/lib/pwa";
 import { MascotAvatar, WALLPAPER_URL } from "@/components/kit/bits";
 import { AmbientLayer } from "@/components/kit/ambient";
 import { MusicMenu } from "@/components/music/music-menu";
@@ -28,9 +30,13 @@ import {
 
 function BrandMark() {
   return (
-    <span className="grid h-9 w-9 place-items-center rounded-[0.9rem] border border-border/70 bg-butter-soft shadow-sm transition duration-300 group-hover/logo:-rotate-6">
-      <House className="h-4 w-4 text-sage" aria-hidden />
-    </span>
+    <img
+      src={`${import.meta.env.BASE_URL}icons/icon-192.png`}
+      alt=""
+      width={36}
+      height={36}
+      className="h-9 w-9 shrink-0 rounded-[0.9rem] border border-border/70 shadow-sm transition duration-300 group-hover/logo:-rotate-6"
+    />
   );
 }
 
@@ -41,6 +47,7 @@ function TopBar() {
   const notices = buildNotifications(data);
   const isDark = data.settings.theme === "dark";
   const { pathname } = useLocation();
+  const install = useInstallPrompt();
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-card/95 shadow-[0_1px_0_0_hsl(var(--card))] backdrop-blur-md">
       <div className="mx-auto flex h-14 w-full max-w-[1680px] items-center gap-2 px-3 sm:px-4">
@@ -127,6 +134,33 @@ function TopBar() {
                 </DropdownMenuItem>
               );
             })}
+
+            {!install.installed && (
+              <DropdownMenuItem asChild className="rounded-xl p-1.5">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (!install.canInstall) {
+                      toast("Add it from your browser", { description: install.hint });
+                      return;
+                    }
+                    const accepted = await install.install();
+                    if (accepted) toast("Installed — your universe has its own icon now");
+                  }}
+                  className="flex w-full items-center gap-2.5 text-left"
+                >
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-xl border border-border/50 bg-butter-soft text-sage">
+                    <Download className="h-3.5 w-3.5" aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-[0.78rem] font-semibold text-ink">
+                    Install app
+                  </span>
+                  <span className="shrink-0 rounded-full bg-card/80 px-1.5 py-0.5 text-[0.48rem] font-bold uppercase tracking-wide text-sage">
+                    {install.canInstall ? "one tap" : "how to"}
+                  </span>
+                </button>
+              </DropdownMenuItem>
+            )}
 
             <DropdownMenuSeparator className="bg-border/70" />
             <p className="hand px-2 pb-0.5 pt-1 text-[0.92rem] leading-tight text-ink-soft/70">

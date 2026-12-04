@@ -79,6 +79,30 @@ Your app will automatically build and go live at your production URL.
 
 ---
 
+## Install it as an app
+
+The site is a Progressive Web App, so it can live on your Mac and your phone
+with its own icon and no browser bar.
+
+- **Android / Chrome:** open the site and use **Install app** in the header
+  menu (or your browser's menu → *Install app* / *Add to Home screen*).
+- **Mac:** in Safari use **File → Add to Dock**; in Chrome or Edge use the
+  install icon in the address bar.
+- **iPhone / iPad:** open in Safari, **Share → Add to Home Screen**.
+
+What makes this work is in the repo:
+
+- `public/manifest.webmanifest` — app name, colours, standalone display and the
+  192/512/maskable icons, with relative URLs so it also works from a sub-path.
+- `public/icons/` — the app icon (also used as the header logo) and the Apple
+  touch icon.
+- `public/sw.js` — a service worker that caches the app shell; navigation stays
+  network-first so a new deploy always appears, and the app still opens offline.
+- `src/lib/pwa.ts` — registers the worker and captures the browser's install
+  prompt for the **Install app** buttons in the header menu and Settings.
+
+---
+
 ## Host it on GitHub Pages
 
 The repository also ships with `.github/workflows/deploy.yml`, which builds the
