@@ -1,24 +1,23 @@
 name: Deploy to GitHub Pages
 
-# Runs for every branch push, but only the repository's default branch publishes.
-# That way it works whether the branch is called main, master or anything else,
-# and a feature branch can still be deployed on purpose from the Actions tab.
+# Builds the app from the pushed branch and publishes the result to a `gh-pages`
+# branch, which is what GitHub Pages serves when its source is "Deploy from a
+# branch". Only the repository's default branch publishes; a manual run from the
+# Actions tab can deploy any branch on purpose.
 on:
   push:
     branches: ["**"]
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
-  build:
+  publish:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       github.ref_name == github.event.repository.default_branch
@@ -28,9 +27,8 @@ jobs:
 
       - name: Which branch is being deployed
         run: |
-          echo "Branch: \`${GITHUB_REF_NAME}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "Source branch: \`${GITHUB_REF_NAME}\`" >> "$GITHUB_STEP_SUMMARY"
           echo "Commit: \`${GITHUB_SHA}\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "Deploying ${GITHUB_REF_NAME} at ${GITHUB_SHA}"
 
       - uses: pnpm/action-setup@v4
         with:
@@ -50,39 +48,43 @@ jobs:
       - name: Work out the Pages base path
         id: base
         run: |
-          repo="${{ github.event.repository.name }}"
+          repo="${GITHUB_REPOSITORY#*/}"
           if [[ "$repo" == *.github.io ]]; then
             base="/"
           else
             base="/${repo}/"
           fi
           echo "path=${base}" >> "$GITHUB_OUTPUT"
+          echo "Building with base ${base}"
 
       - name: Build the app
         run: pnpm run build:prod --base="${{ steps.base.outputs.path }}"
 
-      - name: Prepare static hosting files
+      - name: Prepare the published folder
         run: |
           # GitHub Pages serves 404.html for unknown paths; a copy of the app
           # shell lets deep links (/repo/planner etc.) boot the router.
           cp dist/index.html dist/404.html
           touch dist/.nojekyll
 
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true
+      - name: Publish the build to the gh-pages branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd dist
+          git init -q
+          git checkout -q -b gh-pages
+          git add -A
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -qm "Deploy ${GITHUB_REF_NAME} at ${GITHUB_SHA}"
+          git push --force \
+            "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
 
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy the built branch
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Deployment summary
+        run: |
+          repo="${GITHUB_REPOSITORY#*/}"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Published the build of \`${GITHUB_REF_NAME}\` to the \`gh-pages\` branch." >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Site: https://${GITHUB_REPOSITORY_OWNER}.github.io/${repo}/" >> "$GITHUB_STEP_SUMMARY"
