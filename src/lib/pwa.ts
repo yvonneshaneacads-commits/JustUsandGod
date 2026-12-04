@@ -8,12 +8,37 @@ interface InstallPromptEvent extends Event {
 }
 
 /**
+ * The editor preview runs the dev server and rebuilds on every change, so a
+ * caching worker there can serve stale modules and leave a blank page.
+ */
+function isPreviewHost() {
+  if (typeof window === "undefined") return false;
+  const host = window.location.hostname;
+  return (
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host.includes("live-preview") ||
+    host.includes(".preview.enter.pro")
+  );
+}
+
+/**
  * Registers the service worker that makes the app installable and able to open
- * without a connection. Skipped on the dev server so edits always reload.
+ * without a connection. On the preview it does the opposite: any worker left
+ * behind by an earlier visit is removed so the page always loads fresh code.
  */
 export function registerServiceWorker() {
   if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
-  if (import.meta.env.DEV) return;
+
+  if (import.meta.env.DEV || isPreviewHost()) {
+    void navigator.serviceWorker
+      .getRegistrations()
+      .then((registrations) => Promise.all(registrations.map((registration) => registration.unregister())))
+      .then(() => caches.keys())
+      .then((keys) => Promise.all(keys.filter((key) => key.startsWith("our-universe")).map((key) => caches.delete(key))))
+      .catch(() => undefined);
+    return;
+  }
 
   const register = () => {
     navigator.serviceWorker.register(`${BASE}sw.js`, { scope: BASE }).catch(() => {

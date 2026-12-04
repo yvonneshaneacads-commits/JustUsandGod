@@ -18,6 +18,8 @@ export function DeviceNotificationsPanel() {
   const partner = data.people.me.name;
   const [permission, setPermission] = useState(deviceNotificationState());
   const [enabled, setEnabled] = useState(deviceNotificationsEnabled());
+  // Permission can't be granted from inside the editor's preview frame.
+  const embedded = typeof window !== "undefined" && window.self !== window.top;
 
   const turnOn = async () => {
     const result = await enableDeviceNotifications();
@@ -57,7 +59,22 @@ export function DeviceNotificationsPanel() {
         our universe is open or waiting in the background on this device.
       </p>
 
-      {enabled && permission === "granted" ? (
+      {embedded && permission !== "granted" ? (
+        <div className="mt-2 space-y-1.5">
+          <p className="rounded-xl bg-butter-soft/80 px-2.5 py-1.5 text-[0.58rem] leading-snug text-ink-soft">
+            The preview runs inside a frame, and browsers refuse notification permission there. Open the app in
+            its own tab to turn them on.
+          </p>
+          <Button
+            size="sm"
+            variant="outline"
+            className="w-full"
+            onClick={() => window.open(window.location.href, "_blank", "noopener")}
+          >
+            <BellRing className="h-3 w-3" /> Open in its own tab
+          </Button>
+        </div>
+      ) : enabled && permission === "granted" ? (
         <div className="mt-2 space-y-1.5">
           <div className="flex items-center justify-between gap-2 rounded-xl bg-sage-soft px-2.5 py-1.5">
             <span className="text-[0.64rem] font-semibold text-sage">On for this device</span>
