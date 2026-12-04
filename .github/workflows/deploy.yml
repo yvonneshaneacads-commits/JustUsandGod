@@ -1,0 +1,75 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: |
+          # Public registry so the build never needs the private Enter registry.
+          printf 'registry=https://registry.npmjs.org/\n' > .npmrc
+          pnpm install --frozen-lockfile
+
+      - name: Work out the Pages base path
+        id: base
+        run: |
+          repo="${{ github.event.repository.name }}"
+          if [[ "$repo" == *.github.io ]]; then
+            base="/"
+          else
+            base="/${repo}/"
+          fi
+          echo "path=${base}" >> "$GITHUB_OUTPUT"
+
+      - name: Build the app
+        run: pnpm run build:prod --base="${{ steps.base.outputs.path }}"
+
+      - name: Prepare static hosting files
+        run: |
+          # GitHub Pages serves 404.html for unknown paths; a copy of the app
+          # shell lets deep links (/repo/planner etc.) boot the router.
+          cp dist/index.html dist/404.html
+          touch dist/.nojekyll
+
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

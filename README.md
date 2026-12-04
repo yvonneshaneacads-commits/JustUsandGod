@@ -79,4 +79,43 @@ Your app will automatically build and go live at your production URL.
 
 ---
 
+## Host it on GitHub Pages
+
+The repository also ships with `.github/workflows/deploy.yml`, which builds the
+static app and publishes it to GitHub Pages on every push to `main` (or `master`).
+
+**One-time setup**
+
+1. Push this repository to GitHub.
+2. Repo → **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+   (The workflow also tries to enable Pages by itself on the first run.)
+3. Push to `main` or run the workflow manually from the **Actions** tab.
+
+The site is then served at `https://<user>.github.io/<repo>/`. The workflow
+detects the repository name and builds with that sub-path, so deep links such as
+`/planner` keep working, and `404.html` is generated so a refresh on any page
+loads the app instead of a GitHub error page.
+
+**What stays the same**
+
+- The backend is the same Enter Cloud project: database, accounts, private
+  photos and saved data are untouched, so the same universe and invite code keep
+  working. The publishable key in `src/integrations/supabase/client.ts` is a
+  browser-safe key, so no secrets are needed in GitHub.
+- The weather and YouTube lookup backend functions, and the Google Calendar
+  connector, run on the backend and keep working.
+- Analytics from the Enter dashboard is tied to the Enter-hosted URL, so page
+  views on the GitHub Pages address are not counted there.
+
+**Worth knowing**
+
+- The GitHub Pages address is public, but it only shows the sign-in screen;
+  row-level security keeps each universe's data private.
+- If email confirmation is enabled, the confirmation link points at the Enter
+  domain. Sign in with your existing password, or update the allowed redirect
+  URL before inviting someone new.
+- To move to a backend of your own instead, follow `portable/README.md`.
+
+---
+
 ✨ Keep prompting, keep building — Enter.pro handles the rest.

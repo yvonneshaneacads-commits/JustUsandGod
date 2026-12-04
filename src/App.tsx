@@ -13,9 +13,14 @@ const queryClient = new QueryClient();
 // leaves a second router listening to history. The pathless root route is the
 // shared errorElement every page bubbles up to; a page can still declare its
 // own errorElement, statically or through lazy().
-const router = createBrowserRouter([
-  { errorElement: <RouteErrorBoundary />, children: routers },
-]);
+// Vite's BASE_URL is "/" on Enter and "/<repo>/" when the app is hosted from a
+// GitHub Pages project site, so the router must strip that same prefix.
+const basename = import.meta.env.BASE_URL.replace(/\/+$/, "") || "/";
+
+const router = createBrowserRouter(
+  [{ errorElement: <RouteErrorBoundary />, children: routers }],
+  { basename },
+);
 
 const App = () => {
   return (
