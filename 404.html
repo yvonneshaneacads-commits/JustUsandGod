@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <script>
+    // The editor preview rebuilds constantly: drop any caching worker left from
+    // an earlier visit so the browser always loads the current code.
+    (function () {
+      try {
+        var host = window.location.hostname;
+        var preview = host === "localhost" || host === "127.0.0.1" ||
+          host.indexOf("live-preview") !== -1 || host.indexOf(".preview.enter.pro") !== -1;
+        if (!preview || !navigator.serviceWorker) return;
+        navigator.serviceWorker.getRegistrations().then(function (registrations) {
+          if (!registrations.length) return;
+          Promise.all(registrations.map(function (registration) { return registration.unregister(); }))
+            .then(function () {
+              // Reload once so the page is no longer served by the old worker.
+              try {
+                if (navigator.serviceWorker.controller && sessionStorage.getItem("sw-reset") !== "1") {
+                  sessionStorage.setItem("sw-reset", "1");
+                  window.location.reload();
+                }
+              } catch (error) {
+                // No storage access: keep the page as it is.
+              }
+            });
+        });
+      } catch (error) {
+        // Nothing to clean up.
+      }
+    })();
+  </script>
+  <link href="/JustUsandGod/favicon.ico" rel="icon shortcut">
+  <link href="/JustUsandGod/icons/icon-192.png" rel="icon" type="image/png" sizes="192x192">
+  <link href="/JustUsandGod/icons/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180">
+  <link href="/JustUsandGod/manifest.webmanifest" rel="manifest">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Our Universe">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="application-name" content="Our Universe">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&family=Quicksand:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <title>Our Little Universe · our tiny corner of the internet</title>
+  <meta name="description"
+    content="A cozy little digital home for two: shared planner, time zones, prayers, reading, savings, dreams and memories." />
+  <meta name="theme-color" content="#FBF3E4" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Our Little Universe" />
+  <meta property="og:description" content="Two lives, three time zones, one shared dream." />
+  <script type="module" crossorigin src="/JustUsandGod/assets/index-B4nz6-tK.js"></script>
+  <link rel="stylesheet" crossorigin href="/JustUsandGod/assets/index-CIOL2w9o.css">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Funnel+Display:wght@300..800&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Lora:ital,wght@0,400..700;1,400..700&family=Manrope:wght@200..800&family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Nunito:ital,wght@0,200..1000;1,200..1000&family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Oswald:wght@200..700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Poppins:ital,wght@0,100..900;1,100..900&family=Raleway:ital,wght@0,100..900;1,100..900&family=Roboto:ital,wght@0,100..900;1,100..900&family=Space+Grotesk:wght@300..700&family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <div id="boot-fallback"
+    style="display:none;position:fixed;inset:0;align-items:center;justify-content:center;background:#FBF3E4;padding:24px;font-family:'Nunito',system-ui,sans-serif;text-align:center">
+    <div style="max-width:22rem;border:1px solid #E7D8BE;border-radius:24px;background:#FFF9EF;padding:22px 20px;box-shadow:0 10px 30px rgba(120,95,60,.12)">
+      <p style="margin:0 0 6px;font-size:1.05rem;font-weight:700;color:#4A5D45">Our little universe didn't finish loading</p>
+      <p style="margin:0 0 14px;font-size:.8rem;line-height:1.45;color:#6B6257">
+        The connection dropped while opening the page. Reloading brings everything back.
+      </p>
+      <button type="button" onclick="window.location.reload()"
+        style="border:0;border-radius:14px;background:#8FA684;color:#FFF9EF;font:inherit;font-weight:700;font-size:.82rem;padding:9px 18px;cursor:pointer">
+        Reload
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Only shows if the app's scripts never mount — a lost connection should
+    // never leave a silent blank page.
+    (function () {
+      var tries = 0;
+      var timer = setInterval(function () {
+        var root = document.getElementById("root");
+        if (root && root.childElementCount > 0) {
+          clearInterval(timer);
+          return;
+        }
+        tries += 1;
+        if (tries < 10) return;
+        clearInterval(timer);
+        var fallback = document.getElementById("boot-fallback");
+        if (fallback) fallback.style.display = "flex";
+      }, 1000);
+    })();
+  </script>
+  <!-- IMPORTANT: DO NOT REMOVE THIS SCRIPT TAG OR THIS VERY COMMENT! -->
+</body>
+
+</html>
