@@ -5,6 +5,7 @@ import {
   Check,
   Coins,
   Copy,
+  Pencil,
   PiggyBank,
   Plus,
   ReceiptText,
@@ -67,6 +68,7 @@ export default function Money() {
   const [activeTripId, setActiveTripId] = useState(data.trips[0]?.id ?? "");
   const trip = data.trips.find((item) => item.id === activeTripId) ?? data.trips[0];
   const [goalDraft, setGoalDraft] = useState<{
+    id?: string;
     title: string;
     subtitle: string;
     target: string;
@@ -125,28 +127,45 @@ export default function Money() {
     toast("Trip estimate started", { description: "Fill in your own numbers — nothing is guessed for you." });
   };
 
-  const addGoal = () => {
+  const saveGoal = () => {
     if (!goalDraft || !goalDraft.title.trim()) {
       toast("Name the goal first");
       return;
     }
+    const draft = goalDraft;
+    const patch = {
+      title: draft.title.trim(),
+      subtitle: draft.subtitle,
+      target: Number(draft.target) || 0,
+      targetDate: draft.targetDate,
+      accent: draft.accent,
+    };
     mutate((state) => ({
       ...state,
-      goals: [
-        ...state.goals,
-        {
-          id: makeId("goal"),
-          title: goalDraft.title,
-          subtitle: goalDraft.subtitle,
-          target: Number(goalDraft.target) || 0,
-          targetDate: goalDraft.targetDate,
-          accent: goalDraft.accent,
-          contributions: [],
-        },
-      ],
+      goals: draft.id
+        ? state.goals.map((goal) => (goal.id === draft.id ? { ...goal, ...patch } : goal))
+        : [...state.goals, { id: makeId("goal"), ...patch, contributions: [] }],
     }));
     setGoalDraft(null);
-    toast("A new shared goal is born");
+    toast(draft.id ? "Goal updated" : "A new shared goal is born");
+  };
+
+  const deleteGoal = (goalId: string) => {
+    if (!window.confirm("Delete this goal? The savings recorded against it go too.")) return;
+    mutate((state) => ({ ...state, goals: state.goals.filter((goal) => goal.id !== goalId) }));
+    setGoalDraft(null);
+    toast("Goal removed");
+  };
+
+  const removeContribution = (goalId: string, contributionId: string) => {
+    mutate((state) => ({
+      ...state,
+      goals: state.goals.map((goal) =>
+        goal.id === goalId
+          ? { ...goal, contributions: goal.contributions.filter((item) => item.id !== contributionId) }
+          : goal,
+      ),
+    }));
   };
 
   const addContribution = () => {
@@ -455,20 +474,40 @@ export default function Money() {
                       <span className="tabular-nums">
                         {currency(goalSaved)} / {currency(goal.target)}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setContributionDraft({
-                            goalId: goal.id,
-                            person: "you",
-                            amount: "",
-                            note: "",
-                          })
-                        }
-                        className="rounded-full bg-card/80 px-1.5 py-0.5 font-bold text-sage hover:bg-card"
-                      >
-                        + add
-                      </button>
+                      <span className="flex shrink-0 items-center gap-1">
+                        <button
+                          type="button"
+                          aria-label={`Edit ${goal.title}`}
+                          title="Edit this goal"
+                          onClick={() =>
+                            setGoalDraft({
+                              id: goal.id,
+                              title: goal.title,
+                              subtitle: goal.subtitle,
+                              target: String(goal.target),
+                              targetDate: goal.targetDate,
+                              accent: goal.accent,
+                            })
+                          }
+                          className="grid h-5 w-5 place-items-center rounded-full bg-card/80 text-ink-soft transition hover:bg-card hover:text-sage"
+                        >
+                          <Pencil className="h-2.5 w-2.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setContributionDraft({
+                              goalId: goal.id,
+                              person: "you",
+                              amount: "",
+                              note: "",
+                            })
+                          }
+                          className="rounded-full bg-card/80 px-1.5 py-0.5 font-bold text-sage hover:bg-card"
+                        >
+                          + add
+                        </button>
+                      </span>
                     </div>
                     <div className="mt-1 flex items-center gap-1">
                       {(["you", "me"] as PersonId[]).map((person) => {
@@ -665,7 +704,14 @@ export default function Money() {
       <Dialog open={Boolean(goalDraft)} onOpenChange={(open) => !open && setGoalDraft(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle className="hand text-[1.5rem]">A new shared fund</DialogTitle>
+            <DialogTitle className="hand text-[1.5rem]">
+              {goalDraft?.id ? "Edit this shared fund" : "A new shared fund"}
+            </DialogTitle>
+            <DialogDescription className="text-[0.75rem]">
+              {goalDraft?.id
+                ? "Change the name, target or date whenever life changes."
+                : "Name it, set the target, then record what each of you puts in."}
+            </DialogDescription>
           </DialogHeader>
           {goalDraft && (
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -700,15 +746,65 @@ export default function Money() {
                 options={ACCENTS.map((accent) => ({ value: accent, label: accent }))}
                 className="sm:col-span-2"
               />
+              {(() => {
+                const editing = data.goals.find((goal) => goal.id === goalDraft.id);
+                if (!editing?.contributions.length) return null;
+                return (
+                  <div className="sm:col-span-2">
+                    <p className="mb-1 text-[0.58rem] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                      Recorded savings
+                    </p>
+                    <ul className="max-h-32 space-y-1 overflow-y-auto pr-1">
+                      {editing.contributions.map((item) => (
+                        <li
+                          key={item.id}
+                          className="flex items-center justify-between gap-2 rounded-lg bg-muted/45 px-2 py-1 text-[0.6rem]"
+                        >
+                          <span className="min-w-0 truncate">
+                            <span className="font-bold tabular-nums">{currency(item.amount)}</span>
+                            {" · "}
+                            {item.person === "you" ? data.people.you.nickname : data.people.me.nickname}
+                            {" · "}
+                            {item.date}
+                            {item.note ? ` · ${item.note}` : ""}
+                          </span>
+                          <button
+                            type="button"
+                            aria-label="Remove this contribution"
+                            onClick={() => removeContribution(editing.id, item.id)}
+                            className="shrink-0 rounded-full p-0.5 text-muted-foreground transition hover:bg-card hover:text-destructive"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })()}
             </div>
           )}
-          <DialogFooter className="gap-2">
-            <Button variant="soft" size="sm" onClick={() => setGoalDraft(null)}>
-              Cancel
-            </Button>
-            <Button size="sm" onClick={addGoal}>
-              <Target className="h-3.5 w-3.5" /> Create goal
-            </Button>
+          <DialogFooter className="gap-2 sm:justify-between">
+            {goalDraft?.id ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-destructive hover:text-destructive"
+                onClick={() => deleteGoal(goalDraft.id as string)}
+              >
+                <Trash2 className="h-3.5 w-3.5" /> Delete
+              </Button>
+            ) : (
+              <span className="hidden sm:block" />
+            )}
+            <span className="flex items-center gap-2">
+              <Button variant="soft" size="sm" onClick={() => setGoalDraft(null)}>
+                Cancel
+              </Button>
+              <Button size="sm" onClick={saveGoal}>
+                <Target className="h-3.5 w-3.5" /> {goalDraft?.id ? "Save changes" : "Create goal"}
+              </Button>
+            </span>
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -35,7 +35,7 @@ function BrandMark() {
       alt=""
       width={36}
       height={36}
-      className="h-9 w-9 shrink-0 rounded-[0.9rem] border border-border/70 shadow-sm transition duration-300 group-hover/logo:-rotate-6"
+      className="h-9 w-9 shrink-0 drop-shadow-sm transition duration-300 group-hover/logo:-rotate-6"
     />
   );
 }

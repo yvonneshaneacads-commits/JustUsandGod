@@ -16,7 +16,7 @@ export function InstallPanel() {
           alt="Our Little Universe app icon"
           width={44}
           height={44}
-          className="h-11 w-11 shrink-0 rounded-2xl border border-border/60 shadow-sm"
+          className="h-11 w-11 shrink-0 drop-shadow-sm"
         />
         <p className="text-[0.66rem] leading-snug text-muted-foreground">
           Keep the universe on your dock and home screen — it opens full screen, keeps its own icon, and
