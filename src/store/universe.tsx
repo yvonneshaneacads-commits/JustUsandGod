@@ -13,6 +13,8 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { seedData } from "@/lib/seed";
 import { privateCollections, swapViewer, withoutPrivate } from "@/lib/identity";
+import { describeChanges } from "@/lib/activity";
+import { announcePartnerChanges } from "@/lib/app-notifications";
 import { AuthScreen } from "@/components/auth/auth-screen";
 import { UniverseSetup, type PersonSeed } from "@/components/auth/universe-setup";
 import type { PersonId, Person, Prayer, Memory, SpiritualReflection, UniverseData } from "@/lib/types";
@@ -138,6 +140,8 @@ export function UniverseProvider({ children }: { children: ReactNode }) {
   const knownUpdatedAt = useRef<string | null>(null);
   const privateSignature = useRef<string>("");
   const refreshRef = useRef<() => void>(() => {});
+  const previousData = useRef<UniverseData | null>(null);
+  const partnerUpdate = useRef(false);
 
   useEffect(() => {
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
@@ -197,7 +201,15 @@ export function UniverseProvider({ children }: { children: ReactNode }) {
 
       const slot: PersonId = member.slot === "me" ? "me" : "you";
       const shared = mergePrivate(buildShared(spaceRow.data), (privateRows ?? []) as PrivateRow[]);
-      setData(slot === "me" ? swapViewer(shared) : shared);
+      const viewed = slot === "me" ? swapViewer(shared) : shared;
+
+      // Only a live update from the partner is announced, never your own edit.
+      if (partnerUpdate.current && previousData.current) {
+        announcePartnerChanges(viewed.people.me.name, describeChanges(previousData.current, viewed));
+      }
+      partnerUpdate.current = false;
+      previousData.current = viewed;
+      setData(viewed);
       setSpaceId(spaceRow.id);
       setJoinCode(spaceRow.join_code);
       setViewerSlot(slot);
@@ -294,6 +306,7 @@ export function UniverseProvider({ children }: { children: ReactNode }) {
           const row = payload.new as { updated_at?: string };
           if (!row?.updated_at || row.updated_at === knownUpdatedAt.current) return;
           if (dirtyRef.current || Date.now() - lastEditRef.current < 2500) return;
+          partnerUpdate.current = true;
           refreshRef.current();
         },
       )

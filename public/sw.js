@@ -65,3 +65,25 @@ self.addEventListener("fetch", (event) => {
     })(),
   );
 });
+
+// Opening a notification focuses the app (or opens it) at the right room.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = (event.notification.data && event.notification.data.url) || indexUrl;
+
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      for (const client of windows) {
+        if (client.url === target && "focus" in client) return client.focus();
+      }
+      for (const client of windows) {
+        if ("focus" in client && "navigate" in client) {
+          await client.focus();
+          return client.navigate(target);
+        }
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(target);
+    })(),
+  );
+});

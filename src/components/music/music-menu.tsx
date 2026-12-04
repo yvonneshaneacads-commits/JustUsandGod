@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronDown, Music2, Pause, Play, SkipForward, Shuffle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -30,7 +30,46 @@ interface YouTubePlayer {
   pauseVideo: () => void;
   loadVideoById: (videoId: string) => void;
   setVolume: (volume: number) => void;
+  getCurrentTime: () => number;
   destroy: () => void;
+}
+
+const MUSIC_KEY = "our-universe:music";
+
+interface StoredMusic {
+  index: number;
+  shuffle: boolean;
+  playing: boolean;
+  seconds: number;
+}
+
+function readStoredMusic(): StoredMusic {
+  const fallback: StoredMusic = { index: 0, shuffle: false, playing: false, seconds: 0 };
+  if (typeof window === "undefined") return fallback;
+  try {
+    const raw = window.localStorage.getItem(MUSIC_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as Partial<StoredMusic>;
+    const index = Number.isInteger(parsed.index)
+      ? Math.min(INITIAL_TRACKS.length - 1, Math.max(0, parsed.index as number))
+      : 0;
+    return {
+      index,
+      shuffle: Boolean(parsed.shuffle),
+      playing: Boolean(parsed.playing),
+      seconds: typeof parsed.seconds === "number" && parsed.seconds > 0 ? parsed.seconds : 0,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+function writeStoredMusic(next: StoredMusic) {
+  try {
+    window.localStorage.setItem(MUSIC_KEY, JSON.stringify(next));
+  } catch {
+    // Private browsing: the music still plays, it just won't be remembered.
+  }
 }
 
 interface YouTubeApi {
@@ -76,16 +115,20 @@ function loadYouTubeApi() {
 }
 
 export function MusicMenu() {
+  const [restored] = useState(readStoredMusic);
   const [tracks, setTracks] = useState<MusicTrack[]>(INITIAL_TRACKS);
-  const [index, setIndex] = useState(0);
-  const [shuffle, setShuffle] = useState(false);
+  const [index, setIndex] = useState(restored.index);
+  const [shuffle, setShuffle] = useState(restored.shuffle);
   const [playing, setPlaying] = useState(false);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const playerRef = useRef<YouTubePlayer | null>(null);
-  const indexRef = useRef(0);
-  const shuffleRef = useRef(false);
+  const creatingRef = useRef<Promise<void> | null>(null);
+  const indexRef = useRef(restored.index);
+  const shuffleRef = useRef(restored.shuffle);
   const tracksRef = useRef(tracks);
-  const startingRef = useRef(false);
+  // Whether music should be playing (survives reloads), and where to resume.
+  const wantMusic = useRef(restored.playing);
+  const resumeAt = useRef(restored.seconds);
 
   useEffect(() => {
     indexRef.current = index;
@@ -133,6 +176,7 @@ export function MusicMenu() {
     const safe = ((next % list.length) + list.length) % list.length;
     indexRef.current = safe;
     setIndex(safe);
+    resumeAt.current = 0;
     const player = playerRef.current;
     if (player) {
       player.loadVideoById(list[safe].id);
@@ -151,8 +195,26 @@ export function MusicMenu() {
     goTo(indexRef.current + 1, autoplay);
   };
 
-  const ensurePlayer = async () => {
-    if (playerRef.current) return;
+  const persist = useCallback(() => {
+    const player = playerRef.current;
+    let seconds = resumeAt.current;
+    if (player) {
+      try {
+        const current = player.getCurrentTime();
+        if (Number.isFinite(current) && current > 0) seconds = Math.floor(current);
+      } catch {
+        // Player still warming up: keep the last saved position.
+      }
+    }
+    writeStoredMusic({
+      index: indexRef.current,
+      shuffle: shuffleRef.current,
+      playing: wantMusic.current,
+      seconds,
+    });
+  }, []);
+
+  const createPlayer = async (startSeconds: number) => {
     await loadYouTubeApi();
     if (!window.YT || !hostRef.current) return;
     await new Promise<void>((resolve) => {
@@ -166,18 +228,23 @@ export function MusicMenu() {
           playsinline: 1,
           rel: 0,
           modestbranding: 1,
+          start: Math.max(0, Math.floor(startSeconds)),
         },
         events: {
           onReady: () => {
             window.clearTimeout(finish);
             player.setVolume(35);
+            resumeAt.current = 0;
             resolve();
           },
           onStateChange: (event) => {
             if (event.data === 1) {
+              wantMusic.current = true;
               setPlaying(true);
+              persist();
             } else if (event.data === 2) {
               setPlaying(false);
+              persist();
             } else if (event.data === 0) {
               nextTrack(true);
             }
@@ -188,46 +255,126 @@ export function MusicMenu() {
     });
   };
 
+  // Only one player is ever created, even if a tap lands while it is starting.
+  const ensurePlayer = (startSeconds = 0) => {
+    if (playerRef.current) return Promise.resolve();
+    if (!creatingRef.current) {
+      creatingRef.current = createPlayer(startSeconds).finally(() => {
+        creatingRef.current = null;
+      });
+    }
+    return creatingRef.current;
+  };
+
+  const ensureRef = useRef(ensurePlayer);
+  ensureRef.current = ensurePlayer;
+
   const toggle = async () => {
-    if (startingRef.current) return;
     if (!playerRef.current) {
-      startingRef.current = true;
-      await ensurePlayer();
-      startingRef.current = false;
+      wantMusic.current = true;
+      await ensurePlayer(resumeAt.current);
       try {
         playerRef.current?.playVideo();
         setPlaying(true);
       } catch {
         setPlaying(false);
+        wantMusic.current = false;
       }
+      persist();
       return;
     }
     if (playing) {
+      wantMusic.current = false;
       playerRef.current.pauseVideo();
       setPlaying(false);
     } else {
+      wantMusic.current = true;
       playerRef.current.playVideo();
       setPlaying(true);
     }
+    persist();
   };
 
   const selectTrack = async (next: number) => {
+    wantMusic.current = true;
     if (!playerRef.current) {
       indexRef.current = next;
       setIndex(next);
-      startingRef.current = true;
-      await ensurePlayer();
-      startingRef.current = false;
+      resumeAt.current = 0;
+      await ensurePlayer(0);
       try {
         playerRef.current?.playVideo();
         setPlaying(true);
       } catch {
         setPlaying(false);
+        wantMusic.current = false;
       }
+      persist();
       return;
     }
     goTo(next, true);
+    persist();
   };
+
+  // Remember the song, shuffle and position, so the music never starts over.
+  useEffect(() => {
+    persist();
+  }, [index, shuffle, playing, persist]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (wantMusic.current) persist();
+    }, 5000);
+    const save = () => persist();
+    window.addEventListener("pagehide", save);
+    document.addEventListener("visibilitychange", save);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("pagehide", save);
+      document.removeEventListener("visibilitychange", save);
+      persist();
+    };
+  }, [persist]);
+
+  // Sound needs a tap after a reload; the first one picks the song back up.
+  useEffect(() => {
+    if (!wantMusic.current) return;
+
+    let used = false;
+    const cleanUp = () => {
+      window.removeEventListener("pointerdown", resume);
+      window.removeEventListener("keydown", resume);
+      window.removeEventListener("touchstart", resume);
+    };
+    function resume() {
+      if (used) return;
+      used = true;
+      cleanUp();
+      if (playerRef.current) {
+        try {
+          playerRef.current.playVideo();
+          setPlaying(true);
+        } catch {
+          setPlaying(false);
+        }
+        return;
+      }
+      void (async () => {
+        await ensureRef.current(resumeAt.current);
+        try {
+          playerRef.current?.playVideo();
+          setPlaying(true);
+        } catch {
+          setPlaying(false);
+        }
+      })();
+    }
+
+    window.addEventListener("pointerdown", resume, { once: true });
+    window.addEventListener("keydown", resume, { once: true });
+    window.addEventListener("touchstart", resume, { once: true, passive: true });
+    return cleanUp;
+  }, []);
 
   return (
     <div className="flex items-center">

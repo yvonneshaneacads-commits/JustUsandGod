@@ -20,6 +20,7 @@ import { PageHeading, MascotAvatar } from "@/components/kit/bits";
 import { Panel } from "@/components/kit/panel";
 import { Field, SectionCard, SelectField, TextField } from "@/components/kit/controls";
 import { InstallPanel } from "@/components/settings/install-panel";
+import { DeviceNotificationsPanel } from "@/components/settings/notifications-panel";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
@@ -314,6 +315,8 @@ export default function Settings() {
               In-app only. No email or push reminders are connected yet.
             </p>
           </Panel>
+
+          <DeviceNotificationsPanel />
 
           <Panel title="Our shared universe" icon={<ShieldCheck className="h-3.5 w-3.5 text-sage" aria-hidden />}>
             <div className="space-y-2">
