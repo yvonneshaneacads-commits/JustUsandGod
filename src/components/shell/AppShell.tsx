@@ -13,9 +13,6 @@ import { MascotAvatar, WALLPAPER_URL } from "@/components/kit/bits";
 import { AmbientLayer } from "@/components/kit/ambient";
 import { MusicMenu } from "@/components/music/music-menu";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-function BrandMark() {
-  return <img src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="" width={36} height={36} className="h-9 w-9 shrink-0 drop-shadow-sm transition duration-300 group-hover/logo:-rotate-6" />;
-}
 function TopBar() {
   const {
     data,
@@ -41,7 +38,6 @@ function TopBar() {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button type="button" aria-label="Open the section menu" title="All sections" className="group/logo flex min-w-0 items-center gap-2 rounded-2xl px-1 py-1 text-left transition hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 active:scale-[0.99]">
-              <BrandMark />
               <MascotAvatar name="parakeet" className="hidden h-7 w-7 sm:inline-block" />
               <span className="flex min-w-0 flex-col leading-none">
                 <span className="hand truncate text-[1.42rem] font-semibold leading-none text-sage">
