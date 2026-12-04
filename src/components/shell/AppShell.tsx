@@ -14,7 +14,7 @@ import { AmbientLayer } from "@/components/kit/ambient";
 import { MusicMenu } from "@/components/music/music-menu";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 function BrandMark() {
-  return;
+  return <img src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="" width={36} height={36} className="h-9 w-9 shrink-0 drop-shadow-sm transition duration-300 group-hover/logo:-rotate-6" />;
 }
 function TopBar() {
   const {
